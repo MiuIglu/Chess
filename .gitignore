@@ -1,0 +1,11 @@
+# Build output
+*.exe
+*.pdb
+chess.ico
+
+# Stockfish is downloaded with get-stockfish.ps1 and not stored in the repository
+engine/
+
+# Release package
+release/
+*.zip
