@@ -22,6 +22,14 @@ namespace Chess
             return f;
         }
 
+        // Toggle buttons: the selected one gets a text color that is readable on its highlight color
+        static void ReadableWhenChecked(RadioButton rb)
+        {
+            EventHandler fix = delegate { rb.ForeColor = rb.Checked ? Pal.TextOn(Pal.View) : Pal.Text; };
+            fix(null, EventArgs.Empty);
+            rb.CheckedChanged += fix;
+        }
+
         public static Button FlatButton(string text, Color back)
         {
             Button b = new Button();
@@ -119,6 +127,7 @@ namespace Chess
                 rb.Text = TrainerColors[i];
                 rb.Bounds = new Rectangle(24 + i * 120, y + 28, 112, 38);
                 rb.Checked = i == current;
+                ReadableWhenChecked(rb);
                 rb.Cursor = Cursors.Hand;
                 rbs[i] = rb;
                 f.Controls.Add(rb);
@@ -1152,6 +1161,7 @@ namespace Chess
                     rb.Text = colors[i];
                     rb.Bounds = new Rectangle(20 + i * 148, 48, 140, 42);
                     rb.Checked = i == color;
+                    ReadableWhenChecked(rb);
                     rb.Cursor = Cursors.Hand;
                     rbs[i] = rb;
                     f.Controls.Add(rb);
