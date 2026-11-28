@@ -154,7 +154,13 @@ namespace Chess
                 return "The picture is too small (" + img.Width + " × " + img.Height + "). It should be at least 64 × 64 pixels, better 512 × 512 or more.";
             double ratio = (double)img.Width / img.Height;
             if (ratio < 0.9 || ratio > 1.1)
-                return "The picture should be square – a picture of the whole 8 × 8 board. This one is " + img.Width + " × " + img.Height + ".";
+            {
+                // not square: use the square in the middle of the picture
+                int s = Math.Min(img.Width, img.Height);
+                Bitmap sq = img.Clone(new Rectangle((img.Width - s) / 2, (img.Height - s) / 2, s, s), img.PixelFormat);
+                img.Dispose();
+                img = sq;
+            }
             int n = NextBoardNumber();
             try { img.Save(Path.Combine(BoardDir, n + ".png"), ImageFormat.Png); }
             catch (Exception ex) { return "Could not save the board: " + ex.Message; }
@@ -259,6 +265,20 @@ namespace Chess
             g.PixelOffsetMode = PixelOffsetMode.Half;
             g.DrawImage(b.Image, rc, new RectangleF(screenCol * cw, screenRow * ch, cw, ch), GraphicsUnit.Pixel);
             g.PixelOffsetMode = PixelOffsetMode.Default;
+            if (IsPicture(b)) SquareOverlay(g, rc, light);
+        }
+
+        // An uploaded picture that is not a chessboard itself (a8 and b8 look alike):
+        // the squares are laid over it half see-through, so the pattern stays visible.
+        public static bool IsPicture(BoardTheme b)
+        {
+            return b.Texture == BoardTexture.Image && Math.Abs(Pal.Luminance(b.Light) - Pal.Luminance(b.Dark)) < 0.12f;
+        }
+
+        public static void SquareOverlay(Graphics g, RectangleF rc, bool light)
+        {
+            using (Brush br = new SolidBrush(light ? Color.FromArgb(70, 255, 255, 255) : Color.FromArgb(110, 30, 30, 40)))
+                g.FillRectangle(br, rc);
         }
     }
 }

@@ -186,6 +186,7 @@ namespace Chess
                 int cw = t.Image.Width / 8, ch = t.Image.Height / 8;
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.DrawImage(t.Image, r, new RectangleF(light ? 0 : cw, 0, cw, ch), GraphicsUnit.Pixel);
+                if (CustomArt.IsPicture(t)) CustomArt.SquareOverlay(g, r, light);
                 return;
             }
             if (t.Texture == BoardTexture.None)
