@@ -762,12 +762,13 @@ namespace Chess
             t.Start();
         }
 
-        // Applies a rating change to the trainer and saves it
-        void ChangeTrainerElo(int delta)
+        // Applies a rating change to the trainer. The new Elo is only written to disk when
+        // a full game is finished (final) – quitting a game halfway keeps the old rating.
+        void ChangeTrainerElo(int delta, bool final = false)
         {
             if (trainer == null) return;
             trainer.Elo = TrainerProfile.Clamp(trainer.Elo + delta);
-            SaveTrainer();
+            SaveTrainer(final);
             elo = trainer.Elo;
         }
 
@@ -775,9 +776,9 @@ namespace Chess
         // (the saved trainer Elo) only changes in full games against the trainer.
         bool PracticeTraining { get { return mode == GameMode.Trainer && trainerKind != TrainerKind.FullGame; } }
 
-        void SaveTrainer()
+        void SaveTrainer(bool final = false)
         {
-            if (!PracticeTraining) { trainer.Save(); return; }
+            if (final && !PracticeTraining) { trainer.Save(); return; }
             int live = trainer.Elo;
             trainer.Elo = keptElo;
             trainer.Save();
@@ -1439,9 +1440,10 @@ string cpuWins = L.T("Checkmate! The " + CpuName + " wins.");
                     }
                     else
                     {
-                        ChangeTrainerElo(TrainerProfile.DeltaForResult(outcome));
+                        ChangeTrainerElo(TrainerProfile.DeltaForResult(outcome), true);
                         int moves = before - keptElo, result = trainer.Elo - before;
                         eloBefore = keptElo; eloAfter = trainer.Elo;
+                        keptElo = trainer.Elo;   // the finished game's rating is now the saved one
                         eloReason = "Your moves: " + (moves >= 0 ? "+" : "−") + Math.Abs(moves) + "   ·   " +
                                     (outcome > 0 ? "Win" : outcome < 0 ? "Loss" : "Draw") + ": " + (result >= 0 ? "+" : "−") + Math.Abs(result);
                         boxMsg = head + "\n\n" + L.F("Trainer rating: {0} → {1} Elo", before, trainer.Elo) +
