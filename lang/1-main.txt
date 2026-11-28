@@ -1,0 +1,152 @@
+# English¦Deutsch¦Français¦Español¦Italiano¦Türkçe¦Русский
+# Language window
+Language¦Sprache¦Langue¦Idioma¦Lingua¦Dil¦Язык
+Choose the language of the game.¦Wähle die Sprache des Spiels.¦Choisis la langue du jeu.¦Elige el idioma del juego.¦Scegli la lingua del gioco.¦Oyunun dilini seç.¦Выбери язык игры.
+OK¦OK¦OK¦Aceptar¦OK¦Tamam¦ОК
+Cancel¦Abbrechen¦Annuler¦Cancelar¦Annulla¦İptal¦Отмена
+Yes¦Ja¦Oui¦Sí¦Sì¦Evet¦Да
+No¦Nein¦Non¦No¦No¦Hayır¦Нет
+Close¦Schließen¦Fermer¦Cerrar¦Chiudi¦Kapat¦Закрыть
+Save¦Speichern¦Enregistrer¦Guardar¦Salva¦Kaydet¦Сохранить
+Error¦Fehler¦Erreur¦Error¦Errore¦Hata¦Ошибка
+Got it¦Verstanden¦Compris¦Entendido¦Capito¦Anladım¦Понятно
+Don't show this again¦Nicht mehr anzeigen¦Ne plus afficher¦No volver a mostrar¦Non mostrare più¦Bir daha gösterme¦Больше не показывать
+# Main menu
+Chess¦Schach¦Échecs¦Ajedrez¦Scacchi¦Satranç¦Шахматы
+Choose how you want to play¦Wähle, wie du spielen möchtest¦Choisis comment tu veux jouer¦Elige cómo quieres jugar¦Scegli come vuoi giocare¦Nasıl oynamak istediğini seç¦Выбери, как хочешь играть
+Play a Friend  (1 vs 1)¦Gegen einen Freund  (1 gegen 1)¦Jouer contre un ami  (1 contre 1)¦Jugar con un amigo  (1 contra 1)¦Gioca con un amico  (1 contro 1)¦Arkadaşınla oyna  (1'e 1)¦Играть с другом  (1 на 1)
+Play the Computer¦Gegen den Computer¦Jouer contre l'ordinateur¦Jugar contra el ordenador¦Gioca contro il computer¦Bilgisayara karşı oyna¦Играть с компьютером
+Play the computer¦Gegen den Computer spielen¦Jouer contre l'ordinateur¦Jugar contra el ordenador¦Gioca contro il computer¦Bilgisayara karşı oyna¦Играть с компьютером
+Play a Friend¦Gegen einen Freund¦Jouer contre un ami¦Jugar con un amigo¦Gioca con un amico¦Arkadaşınla oyna¦Играть с другом
+Openings¦Eröffnungen¦Ouvertures¦Aperturas¦Aperture¦Açılışlar¦Дебюты
+Personal Trainer¦Persönlicher Trainer¦Entraîneur personnel¦Entrenador personal¦Allenatore personale¦Kişisel Antrenör¦Личный тренер
+Personal Trainer\n800 Elo¦Persönlicher Trainer\n800 Elo¦Entraîneur personnel\n800 Elo¦Entrenador personal\n800 Elo¦Allenatore personale\n800 Elo¦Kişisel Antrenör\n800 Elo¦Личный тренер\n800 Эло
+Middlegame\nTraining¦Mittelspiel-\nTraining¦Entraînement\nmilieu de partie¦Entrenamiento\nmedio juego¦Allenamento\nmediogioco¦Orta oyun\nantrenmanı¦Тренировка\nмиттельшпиля
+Endgame\nTraining¦Endspiel-\nTraining¦Entraînement\nfinale¦Entrenamiento\nfinal¦Allenamento\nfinale¦Oyun sonu\nantrenmanı¦Тренировка\nэндшпиля
+Middlegame\n(locked)¦Mittelspiel\n(gesperrt)¦Milieu de partie\n(verrouillé)¦Medio juego\n(bloqueado)¦Mediogioco\n(bloccato)¦Orta oyun\n(kilitli)¦Миттельшпиль\n(закрыто)
+Endgame\n(locked)¦Endspiel\n(gesperrt)¦Finale\n(verrouillé)¦Final\n(bloqueado)¦Finale\n(bloccato)¦Oyun sonu\n(kilitli)¦Эндшпиль\n(закрыто)
+Middlegame Training¦Mittelspiel-Training¦Entraînement milieu de partie¦Entrenamiento de medio juego¦Allenamento mediogioco¦Orta oyun antrenmanı¦Тренировка миттельшпиля
+Endgame Training¦Endspiel-Training¦Entraînement finale¦Entrenamiento de finales¦Allenamento finale¦Oyun sonu antrenmanı¦Тренировка эндшпиля
+Saved Games¦Gespeicherte Spiele¦Parties enregistrées¦Partidas guardadas¦Partite salvate¦Kayıtlı oyunlar¦Сохранённые партии
+Finish one game against your Personal Trainer to unlock¦Spiele eine Partie gegen deinen Persönlichen Trainer zu Ende, um das freizuschalten¦Termine une partie contre ton entraîneur personnel pour débloquer¦Termina una partida contra tu entrenador personal para desbloquear¦Finisci una partita contro il tuo allenatore personale per sbloccare¦Kilidi açmak için Kişisel Antrenörüne karşı bir oyunu bitir¦Доиграй одну партию с личным тренером, чтобы открыть
+Middlegame Training is locked.\n\nPlay at least one full game against your Personal Trainer first – to the end (checkmate or a draw). Then Middlegame and Endgame Training are unlocked.¦Das Mittelspiel-Training ist gesperrt.\n\nSpiele zuerst mindestens eine ganze Partie gegen deinen Persönlichen Trainer – bis zum Ende (Matt oder Remis). Dann werden Mittelspiel- und Endspiel-Training freigeschaltet.¦L'entraînement milieu de partie est verrouillé.\n\nJoue d'abord au moins une partie complète contre ton entraîneur personnel – jusqu'au bout (mat ou nulle). Ensuite, les entraînements milieu de partie et finale sont débloqués.¦El entrenamiento de medio juego está bloqueado.\n\nJuega primero al menos una partida completa contra tu entrenador personal, hasta el final (jaque mate o tablas). Después se desbloquean los entrenamientos de medio juego y de finales.¦L'allenamento mediogioco è bloccato.\n\nGioca prima almeno una partita completa contro il tuo allenatore personale, fino alla fine (scacco matto o patta). Poi gli allenamenti mediogioco e finale vengono sbloccati.¦Orta oyun antrenmanı kilitli.\n\nÖnce Kişisel Antrenörüne karşı en az bir oyunu sonuna kadar oyna (mat veya beraberlik). Sonra orta oyun ve oyun sonu antrenmanlarının kilidi açılır.¦Тренировка миттельшпиля закрыта.\n\nСначала сыграй хотя бы одну полную партию с личным тренером – до конца (мат или ничья). Тогда откроются тренировки миттельшпиля и эндшпиля.
+Endgame Training is locked.\n\nPlay at least one full game against your Personal Trainer first – to the end (checkmate or a draw). Then Middlegame and Endgame Training are unlocked.¦Das Endspiel-Training ist gesperrt.\n\nSpiele zuerst mindestens eine ganze Partie gegen deinen Persönlichen Trainer – bis zum Ende (Matt oder Remis). Dann werden Mittelspiel- und Endspiel-Training freigeschaltet.¦L'entraînement finale est verrouillé.\n\nJoue d'abord au moins une partie complète contre ton entraîneur personnel – jusqu'au bout (mat ou nulle). Ensuite, les entraînements milieu de partie et finale sont débloqués.¦El entrenamiento de finales está bloqueado.\n\nJuega primero al menos una partida completa contra tu entrenador personal, hasta el final (jaque mate o tablas). Después se desbloquean los entrenamientos de medio juego y de finales.¦L'allenamento finale è bloccato.\n\nGioca prima almeno una partita completa contro il tuo allenatore personale, fino alla fine (scacco matto o patta). Poi gli allenamenti mediogioco e finale vengono sbloccati.¦Oyun sonu antrenmanı kilitli.\n\nÖnce Kişisel Antrenörüne karşı en az bir oyunu sonuna kadar oyna (mat veya beraberlik). Sonra orta oyun ve oyun sonu antrenmanlarının kilidi açılır.¦Тренировка эндшпиля закрыта.\n\nСначала сыграй хотя бы одну полную партию с личным тренером – до конца (мат или ничья). Тогда откроются тренировки миттельшпиля и эндшпиля.
+Locked¦Gesperrt¦Verrouillé¦Bloqueado¦Bloccato¦Kilitli¦Закрыто
+Brilliant moves – what does !! mean?¦Brillante Züge – was bedeutet !!?¦Coups brillants – que signifie !! ?¦Jugadas brillantes: ¿qué significa !!?¦Mosse brillanti – cosa significa !!?¦Parlak hamleler – !! ne demek?¦Блестящие ходы – что значит !!?
+Design – change the board and the pieces¦Design – Brett und Figuren ändern¦Design – changer l'échiquier et les pièces¦Diseño: cambiar el tablero y las piezas¦Design – cambia scacchiera e pezzi¦Tasarım – tahtayı ve taşları değiştir¦Дизайн – изменить доску и фигуры
+Settings¦Einstellungen¦Paramètres¦Ajustes¦Impostazioni¦Ayarlar¦Настройки
+Stats¦Statistik¦Statistiques¦Estadísticas¦Statistiche¦İstatistikler¦Статистика
+Learn Chess – how the pieces move, rules and exercises¦Schach lernen – wie die Figuren ziehen, Regeln und Übungen¦Apprendre les échecs – déplacements, règles et exercices¦Aprender ajedrez: movimientos, reglas y ejercicios¦Impara gli scacchi – mosse dei pezzi, regole ed esercizi¦Satranç öğren – taşların hareketi, kurallar ve alıştırmalar¦Учись шахматам – ходы фигур, правила и упражнения
+Settings for this mode (evaluation bar)¦Einstellungen für diesen Modus (Bewertungsbalken)¦Paramètres de ce mode (barre d'évaluation)¦Ajustes de este modo (barra de evaluación)¦Impostazioni di questa modalità (barra di valutazione)¦Bu mod için ayarlar (değerlendirme çubuğu)¦Настройки этого режима (шкала оценки)
+Hint – show the best move (Play the Computer only)¦Tipp – zeigt den besten Zug (nur gegen den Computer)¦Indice – montre le meilleur coup (seulement contre l'ordinateur)¦Pista: muestra la mejor jugada (solo contra el ordenador)¦Suggerimento – mostra la mossa migliore (solo contro il computer)¦İpucu – en iyi hamleyi göster (sadece bilgisayara karşı)¦Подсказка – лучший ход (только против компьютера)
+# Game screen
+◀  Review¦◀  Zurückblättern¦◀  Revoir¦◀  Revisar¦◀  Rivedi¦◀  İncele¦◀  Просмотр
+Current¦Aktuell¦Actuel¦Actual¦Attuale¦Güncel¦Текущая
+Review  ▶¦Vorblättern  ▶¦Revoir  ▶¦Revisar  ▶¦Rivedi  ▶¦İncele  ▶¦Просмотр  ▶
+↶  Undo¦↶  Rückgängig¦↶  Annuler¦↶  Deshacer¦↶  Annulla¦↶  Geri al¦↶  Отменить
+Redo  ↷¦Wiederholen  ↷¦Rétablir  ↷¦Rehacer  ↷¦Ripeti  ↷¦Yinele  ↷¦Вернуть  ↷
+New Game¦Neues Spiel¦Nouvelle partie¦Nueva partida¦Nuova partita¦Yeni oyun¦Новая партия
+Menu¦Menü¦Menu¦Menú¦Menu¦Menü¦Меню
+|◀  Start¦|◀  Anfang¦|◀  Début¦|◀  Inicio¦|◀  Inizio¦|◀  Baş¦|◀  Начало
+End  ▶|¦Ende  ▶|¦Fin  ▶|¦Fin  ▶|¦Fine  ▶|¦Son  ▶|¦Конец  ▶|
+Back to List¦Zurück zur Liste¦Retour à la liste¦Volver a la lista¦Torna alla lista¦Listeye dön¦Назад к списку
+◀  Back¦◀  Zurück¦◀  Retour¦◀  Atrás¦◀  Indietro¦◀  Geri¦◀  Назад
+Next  ▶¦Weiter  ▶¦Suivant  ▶¦Siguiente  ▶¦Avanti  ▶¦İleri  ▶¦Далее  ▶
+Open  ▶¦Öffnen  ▶¦Ouvrir  ▶¦Abrir  ▶¦Apri  ▶¦Aç  ▶¦Открыть  ▶
+Delete¦Löschen¦Supprimer¦Eliminar¦Elimina¦Sil¦Удалить
+Name¦Name¦Nom¦Nombre¦Nome¦Ad¦Название
+Opponent¦Gegner¦Adversaire¦Rival¦Avversario¦Rakip¦Соперник
+Date¦Datum¦Date¦Fecha¦Data¦Tarih¦Дата
+Moves¦Züge¦Coups¦Jugadas¦Mosse¦Hamleler¦Ходы
+Result¦Ergebnis¦Résultat¦Resultado¦Risultato¦Sonuç¦Результат
+No saved games yet.\n\nStart a game and click "Save".¦Noch keine gespeicherten Spiele.\n\nStarte ein Spiel und klicke auf „Speichern“.¦Aucune partie enregistrée.\n\nCommence une partie et clique sur « Enregistrer ».¦Todavía no hay partidas guardadas.\n\nEmpieza una partida y pulsa «Guardar».¦Nessuna partita salvata.\n\nInizia una partita e clicca su «Salva».¦Henüz kayıtlı oyun yok.\n\nBir oyun başlat ve "Kaydet"e tıkla.¦Сохранённых партий пока нет.\n\nНачни партию и нажми «Сохранить».
+Chess – playing a friend¦Schach – gegen einen Freund¦Échecs – contre un ami¦Ajedrez: contra un amigo¦Scacchi – contro un amico¦Satranç – arkadaşına karşı¦Шахматы – игра с другом
+Chess – playing the computer (1500 Elo)¦Schach – gegen den Computer (1500 Elo)¦Échecs – contre l'ordinateur (1500 Elo)¦Ajedrez: contra el ordenador (1500 Elo)¦Scacchi – contro il computer (1500 Elo)¦Satranç – bilgisayara karşı (1500 Elo)¦Шахматы – игра с компьютером (1500 Эло)
+replay¦Wiedergabe¦relecture¦repetición¦replay¦tekrar¦просмотр
+White¦Weiß¦Blancs¦Blancas¦Bianco¦Beyaz¦Белые
+Black¦Schwarz¦Noirs¦Negras¦Nero¦Siyah¦Чёрные
+You¦Du¦Toi¦Tú¦Tu¦Sen¦Ты
+Trainer¦Trainer¦Entraîneur¦Entrenador¦Allenatore¦Antrenör¦Тренер
+CPU¦CPU¦Ordi¦CPU¦CPU¦Bilgisayar¦ПК
+nothing captured yet¦noch nichts geschlagen¦rien de pris pour l'instant¦nada capturado aún¦ancora niente catturato¦henüz alınan taş yok¦пока ничего не взято
+Your move¦Du bist am Zug¦À toi de jouer¦Te toca mover¦Tocca a te¦Sıra sende¦Твой ход
+Trainer is thinking …¦Der Trainer denkt nach …¦L'entraîneur réfléchit …¦El entrenador está pensando …¦L'allenatore sta pensando …¦Antrenör düşünüyor …¦Тренер думает …
+Computer is thinking …¦Der Computer denkt nach …¦L'ordinateur réfléchit …¦El ordenador está pensando …¦Il computer sta pensando …¦Bilgisayar düşünüyor …¦Компьютер думает …
+White to move¦Weiß ist am Zug¦Aux Blancs de jouer¦Juegan las blancas¦Tocca al Bianco¦Sıra Beyazda¦Ход белых
+Black to move¦Schwarz ist am Zug¦Aux Noirs de jouer¦Juegan las negras¦Tocca al Nero¦Sıra Siyahta¦Ход чёрных
+Trainer {0} Elo¦Trainer {0} Elo¦Entraîneur {0} Elo¦Entrenador {0} Elo¦Allenatore {0} Elo¦Antrenör {0} Elo¦Тренер {0} Эло
+Check!¦Schach!¦Échec !¦¡Jaque!¦Scacco!¦Şah!¦Шах!
+Checkmate! You win!¦Schachmatt! Du gewinnst!¦Échec et mat ! Tu gagnes !¦¡Jaque mate! ¡Ganas!¦Scacco matto! Hai vinto!¦Şah mat! Kazandın!¦Мат! Ты победил!
+Checkmate! The computer wins.¦Schachmatt! Der Computer gewinnt.¦Échec et mat ! L'ordinateur gagne.¦¡Jaque mate! Gana el ordenador.¦Scacco matto! Vince il computer.¦Şah mat! Bilgisayar kazandı.¦Мат! Компьютер победил.
+Checkmate! The trainer wins.¦Schachmatt! Der Trainer gewinnt.¦Échec et mat ! L'entraîneur gagne.¦¡Jaque mate! Gana el entrenador.¦Scacco matto! Vince l'allenatore.¦Şah mat! Antrenör kazandı.¦Мат! Тренер победил.
+Checkmate! White wins.¦Schachmatt! Weiß gewinnt.¦Échec et mat ! Les Blancs gagnent.¦¡Jaque mate! Ganan las blancas.¦Scacco matto! Vince il Bianco.¦Şah mat! Beyaz kazandı.¦Мат! Белые победили.
+Checkmate! Black wins.¦Schachmatt! Schwarz gewinnt.¦Échec et mat ! Les Noirs gagnent.¦¡Jaque mate! Ganan las negras.¦Scacco matto! Vince il Nero.¦Şah mat! Siyah kazandı.¦Мат! Чёрные победили.
+Checkmate – White wins¦Schachmatt – Weiß gewinnt¦Échec et mat – les Blancs gagnent¦Jaque mate: ganan las blancas¦Scacco matto – vince il Bianco¦Şah mat – Beyaz kazandı¦Мат – белые победили
+Checkmate – Black wins¦Schachmatt – Schwarz gewinnt¦Échec et mat – les Noirs gagnent¦Jaque mate: ganan las negras¦Scacco matto – vince il Nero¦Şah mat – Siyah kazandı¦Мат – чёрные победили
+Checkmate – White wins.¦Schachmatt – Weiß gewinnt.¦Échec et mat – les Blancs gagnent.¦Jaque mate: ganan las blancas.¦Scacco matto – vince il Bianco.¦Şah mat – Beyaz kazandı.¦Мат – белые победили.
+Checkmate – Black wins.¦Schachmatt – Schwarz gewinnt.¦Échec et mat – les Noirs gagnent.¦Jaque mate: ganan las negras.¦Scacco matto – vince il Nero.¦Şah mat – Siyah kazandı.¦Мат – чёрные победили.
+Draw – stalemate¦Remis – Patt¦Nulle – pat¦Tablas: ahogado¦Patta – stallo¦Beraberlik – pat¦Ничья – пат
+Draw – insufficient material¦Remis – zu wenig Material¦Nulle – matériel insuffisant¦Tablas: material insuficiente¦Patta – materiale insufficiente¦Beraberlik – yetersiz taş¦Ничья – недостаточно материала
+Draw – 50-move rule¦Remis – 50-Züge-Regel¦Nulle – règle des 50 coups¦Tablas: regla de los 50 movimientos¦Patta – regola delle 50 mosse¦Beraberlik – 50 hamle kuralı¦Ничья – правило 50 ходов
+Draw – threefold repetition¦Remis – dreifache Wiederholung¦Nulle – triple répétition¦Tablas: triple repetición¦Patta – triplice ripetizione¦Beraberlik – üç kez tekrar¦Ничья – троекратное повторение
+Draw – stalemate.¦Remis – Patt.¦Nulle – pat.¦Tablas: ahogado.¦Patta – stallo.¦Beraberlik – pat.¦Ничья – пат.
+Draw – insufficient material.¦Remis – zu wenig Material.¦Nulle – matériel insuffisant.¦Tablas: material insuficiente.¦Patta – materiale insufficiente.¦Beraberlik – yetersiz taş.¦Ничья – недостаточно материала.
+Draw – 50-move rule.¦Remis – 50-Züge-Regel.¦Nulle – règle des 50 coups.¦Tablas: regla de los 50 movimientos.¦Patta – regola delle 50 mosse.¦Beraberlik – 50 hamle kuralı.¦Ничья – правило 50 ходов.
+Draw – threefold repetition.¦Remis – dreifache Wiederholung.¦Nulle – triple répétition.¦Tablas: triple repetición.¦Patta – triplice ripetizione.¦Beraberlik – üç kez tekrar.¦Ничья – троекратное повторение.
+training finished¦Training beendet¦entraînement terminé¦entrenamiento terminado¦allenamento finito¦antrenman bitti¦тренировка окончена
+unfinished¦nicht beendet¦non terminée¦sin terminar¦non finita¦bitmedi¦не окончена
+training finished.¦Training beendet.¦Entraînement terminé.¦Entrenamiento terminado.¦Allenamento finito.¦Antrenman bitti.¦Тренировка окончена.
+Move {0} of {1}¦Zug {0} von {1}¦Coup {0} sur {1}¦Jugada {0} de {1}¦Mossa {0} di {1}¦Hamle {0} / {1}¦Ход {0} из {1}
+Reviewing: move {0} of {1}¦Ansicht: Zug {0} von {1}¦Revue : coup {0} sur {1}¦Revisando: jugada {0} de {1}¦Revisione: mossa {0} di {1}¦İnceleniyor: hamle {0} / {1}¦Просмотр: ход {0} из {1}
+Training finished – click New Game for a new position¦Training beendet – klicke auf Neues Spiel für eine neue Stellung¦Entraînement terminé – clique sur Nouvelle partie pour une nouvelle position¦Entrenamiento terminado: pulsa Nueva partida para una nueva posición¦Allenamento finito – clicca Nuova partita per una nuova posizione¦Antrenman bitti – yeni pozisyon için Yeni oyun'a tıkla¦Тренировка окончена – нажми «Новая партия» для новой позиции
+Setting up a new middlegame position …¦Neue Mittelspiel-Stellung wird aufgebaut …¦Préparation d'une nouvelle position de milieu de partie …¦Preparando una nueva posición de medio juego …¦Preparazione di una nuova posizione di mediogioco …¦Yeni orta oyun pozisyonu hazırlanıyor …¦Готовим новую позицию миттельшпиля …
+Setting up a new endgame position …¦Neue Endspiel-Stellung wird aufgebaut …¦Préparation d'une nouvelle position de finale …¦Preparando una nueva posición de final …¦Preparazione di una nuova posizione di finale …¦Yeni oyun sonu pozisyonu hazırlanıyor …¦Готовим новую позицию эндшпиля …
+Game saved ✓¦Spiel gespeichert ✓¦Partie enregistrée ✓¦Partida guardada ✓¦Partita salvata ✓¦Oyun kaydedildi ✓¦Партия сохранена ✓
+Brilliant move!!¦Brillanter Zug!!¦Coup brillant !!¦¡¡Jugada brillante!!¦Mossa brillante!!¦Parlak hamle!!¦Блестящий ход!!
+Left the known lines – the computer keeps to the ideas of the opening¦Bekannte Varianten verlassen – der Computer bleibt bei den Ideen der Eröffnung¦Sortie des lignes connues – l'ordinateur suit les idées de l'ouverture¦Fuera de las líneas conocidas: el ordenador sigue las ideas de la apertura¦Fuori dalle linee note – il computer segue le idee dell'apertura¦Bilinen varyantların dışına çıkıldı – bilgisayar açılışın fikirlerine bağlı kalıyor¦Известные варианты закончились – компьютер следует идеям дебюта
+End of the known lines – the computer plays on by itself¦Ende der bekannten Varianten – der Computer spielt selbstständig weiter¦Fin des lignes connues – l'ordinateur continue seul¦Fin de las líneas conocidas: el ordenador sigue por su cuenta¦Fine delle linee note – il computer continua da solo¦Bilinen varyantların sonu – bilgisayar kendi başına devam ediyor¦Конец известных вариантов – компьютер играет сам
+Looking for the best move …¦Suche den besten Zug …¦Recherche du meilleur coup …¦Buscando la mejor jugada …¦Ricerca della mossa migliore …¦En iyi hamle aranıyor …¦Ищем лучший ход …
+Hint:¦Tipp:¦Indice :¦Pista:¦Suggerimento:¦İpucu:¦Подсказка:
+you play White¦du spielst Weiß¦tu joues les Blancs¦juegas con blancas¦giochi con il Bianco¦Beyaz oynuyorsun¦ты играешь белыми
+you play Black¦du spielst Schwarz¦tu joues les Noirs¦juegas con negras¦giochi con il Nero¦Siyah oynuyorsun¦ты играешь чёрными
+you play White, start with {0}¦du spielst Weiß, beginne mit {0}¦tu joues les Blancs, commence par {0}¦juegas con blancas, empieza con {0}¦giochi con il Bianco, inizia con {0}¦Beyaz oynuyorsun, {0} ile başla¦ты играешь белыми, начни с {0}
+You play White – Trainer: 800 Elo¦Du spielst Weiß – Trainer: 800 Elo¦Tu joues les Blancs – entraîneur : 800 Elo¦Juegas con blancas – entrenador: 800 Elo¦Giochi con il Bianco – allenatore: 800 Elo¦Beyaz oynuyorsun – Antrenör: 800 Elo¦Ты играешь белыми – тренер: 800 Эло
+You play Black – Trainer: 800 Elo¦Du spielst Schwarz – Trainer: 800 Elo¦Tu joues les Noirs – entraîneur : 800 Elo¦Juegas con negras – entrenador: 800 Elo¦Giochi con il Nero – allenatore: 800 Elo¦Siyah oynuyorsun – Antrenör: 800 Elo¦Ты играешь чёрными – тренер: 800 Эло
+Excellent move!¦Ausgezeichneter Zug!¦Excellent coup !¦¡Jugada excelente!¦Mossa eccellente!¦Mükemmel hamle!¦Отличный ход!
+Good move¦Guter Zug¦Bon coup¦Buena jugada¦Buona mossa¦İyi hamle¦Хороший ход
+Inaccuracy¦Ungenauigkeit¦Imprécision¦Imprecisión¦Imprecisione¦Hatalı hamle¦Неточность
+Mistake¦Fehler¦Erreur¦Error¦Errore¦Hata¦Ошибка
+Blunder¦Grober Fehler¦Gaffe¦Error grave¦Svista¦Büyük hata¦Зевок
+You've reached the endgame – the middlegame training is complete!\n\nDo you want to keep playing until the end?¦Du hast das Endspiel erreicht – das Mittelspiel-Training ist geschafft!\n\nMöchtest du bis zum Ende weiterspielen?¦Tu as atteint la finale – l'entraînement milieu de partie est terminé !\n\nVeux-tu continuer jusqu'à la fin ?¦Has llegado al final: ¡el entrenamiento de medio juego está completo!\n\n¿Quieres seguir jugando hasta el final?¦Sei arrivato al finale – l'allenamento mediogioco è completato!\n\nVuoi continuare a giocare fino alla fine?¦Oyun sonuna ulaştın – orta oyun antrenmanı tamamlandı!\n\nSonuna kadar oynamaya devam etmek ister misin?¦Ты дошёл до эндшпиля – тренировка миттельшпиля пройдена!\n\nХочешь доиграть до конца?
+Middlegame complete¦Mittelspiel geschafft¦Milieu de partie terminé¦Medio juego completado¦Mediogioco completato¦Orta oyun tamamlandı¦Миттельшпиль пройден
+Middlegame training¦Mittelspiel-Training¦Entraînement milieu de partie¦Entrenamiento de medio juego¦Allenamento mediogioco¦Orta oyun antrenmanı¦Тренировка миттельшпиля
+Training finished.¦Training beendet.¦Entraînement terminé.¦Entrenamiento terminado.¦Allenamento finito.¦Antrenman bitti.¦Тренировка окончена.
+Final evaluation:¦Schlussbewertung:¦Évaluation finale :¦Evaluación final:¦Valutazione finale:¦Son değerlendirme:¦Итоговая оценка:
+you are better¦du stehst besser¦tu es mieux¦estás mejor¦sei in vantaggio¦sen daha iyisin¦ты лучше
+the trainer is better¦der Trainer steht besser¦l'entraîneur est mieux¦el entrenador está mejor¦l'allenatore è in vantaggio¦antrenör daha iyi¦тренер лучше
+about equal¦etwa ausgeglichen¦à peu près égal¦más o menos igual¦circa pari¦yaklaşık eşit¦примерно равно
+you have a forced mate¦du hast ein erzwungenes Matt¦tu as un mat forcé¦tienes un mate forzado¦hai un matto forzato¦zorunlu matın var¦у тебя форсированный мат
+the trainer has a forced mate¦der Trainer hat ein erzwungenes Matt¦l'entraîneur a un mat forcé¦el entrenador tiene un mate forzado¦l'allenatore ha un matto forzato¦antrenörün zorunlu matı var¦у тренера форсированный мат
+Trainer rating: {0} Elo¦Trainer-Wertung: {0} Elo¦Classement de l'entraîneur : {0} Elo¦Valoración del entrenador: {0} Elo¦Punteggio dell'allenatore: {0} Elo¦Antrenör puanı: {0} Elo¦Рейтинг тренера: {0} Эло
+Click "New Game" for a fresh middlegame position.¦Klicke auf „Neues Spiel“ für eine neue Mittelspiel-Stellung.¦Clique sur « Nouvelle partie » pour une nouvelle position de milieu de partie.¦Pulsa «Nueva partida» para una nueva posición de medio juego.¦Clicca «Nuova partita» per una nuova posizione di mediogioco.¦Yeni bir orta oyun pozisyonu için "Yeni oyun"a tıkla.¦Нажми «Новая партия» для новой позиции миттельшпиля.
+Do you want to save the game first?¦Möchtest du das Spiel zuerst speichern?¦Veux-tu d'abord enregistrer la partie ?¦¿Quieres guardar la partida primero?¦Vuoi salvare prima la partita?¦Önce oyunu kaydetmek ister misin?¦Сначала сохранить партию?
+Game over¦Spiel vorbei¦Partie terminée¦Fin de la partida¦Partita finita¦Oyun bitti¦Партия окончена
+No Elo bonus this time – you used a hint or took back a move.¦Diesmal kein Elo-Bonus – du hast einen Tipp benutzt oder einen Zug zurückgenommen.¦Pas de bonus Elo cette fois – tu as utilisé un indice ou repris un coup.¦Esta vez no hay bonus de Elo: usaste una pista o deshiciste una jugada.¦Niente bonus Elo questa volta – hai usato un suggerimento o annullato una mossa.¦Bu sefer Elo bonusu yok – ipucu kullandın veya hamle geri aldın.¦В этот раз без бонуса Эло – ты брал подсказку или отменял ход.
+You beat a computer 300 Elo stronger than you!¦Du hast einen Computer geschlagen, der 300 Elo stärker ist als du!¦Tu as battu un ordinateur 300 Elo plus fort que toi !¦¡Has vencido a un ordenador 300 Elo más fuerte que tú!¦Hai battuto un computer più forte di te di 300 Elo!¦Senden 300 Elo daha güçlü bir bilgisayarı yendin!¦Ты победил компьютер на 300 Эло сильнее тебя!
+Trainer during this training: {0} → {1} Elo¦Trainer in diesem Training: {0} → {1} Elo¦Entraîneur pendant cet entraînement : {0} → {1} Elo¦Entrenador durante este entrenamiento: {0} → {1} Elo¦Allenatore durante questo allenamento: {0} → {1} Elo¦Bu antrenmanda antrenör: {0} → {1} Elo¦Тренер за эту тренировку: {0} → {1} Эло
+Your rating stays at {0} Elo – only full games against the Personal Trainer change it.¦Deine Wertung bleibt bei {0} Elo – nur ganze Partien gegen den Persönlichen Trainer ändern sie.¦Ton classement reste à {0} Elo – seules les parties complètes contre l'entraîneur personnel le changent.¦Tu valoración sigue en {0} Elo: solo la cambian las partidas completas contra el entrenador personal.¦Il tuo punteggio resta {0} Elo – lo cambiano solo le partite complete contro l'allenatore personale.¦Puanın {0} Elo'da kalıyor – sadece Kişisel Antrenöre karşı tam oyunlar onu değiştirir.¦Твой рейтинг остаётся {0} Эло – его меняют только полные партии с личным тренером.
+Trainer rating: {0} → {1} Elo¦Trainer-Wertung: {0} → {1} Elo¦Classement de l'entraîneur : {0} → {1} Elo¦Valoración del entrenador: {0} → {1} Elo¦Punteggio dell'allenatore: {0} → {1} Elo¦Antrenör puanı: {0} → {1} Elo¦Рейтинг тренера: {0} → {1} Эло
+Your record: {0} wins, {1} draws, {2} losses¦Deine Bilanz: {0} Siege, {1} Remis, {2} Niederlagen¦Ton bilan : {0} victoires, {1} nulles, {2} défaites¦Tu historial: {0} victorias, {1} tablas, {2} derrotas¦Il tuo bilancio: {0} vittorie, {1} patte, {2} sconfitte¦Karnen: {0} galibiyet, {1} beraberlik, {2} yenilgi¦Твой счёт: {0} побед, {1} ничьих, {2} поражений
+Your moves: +12   ·   Win: +40¦Deine Züge: +12   ·   Sieg: +40¦Tes coups : +12   ·   Victoire : +40¦Tus jugadas: +12   ·   Victoria: +40¦Le tue mosse: +12   ·   Vittoria: +40¦Hamlelerin: +12   ·   Galibiyet: +40¦Твои ходы: +12   ·   Победа: +40
+Your moves: −12   ·   Win: +40¦Deine Züge: −12   ·   Sieg: +40¦Tes coups : −12   ·   Victoire : +40¦Tus jugadas: −12   ·   Victoria: +40¦Le tue mosse: −12   ·   Vittoria: +40¦Hamlelerin: −12   ·   Galibiyet: +40¦Твои ходы: −12   ·   Победа: +40
+Your moves: +12   ·   Loss: −40¦Deine Züge: +12   ·   Niederlage: −40¦Tes coups : +12   ·   Défaite : −40¦Tus jugadas: +12   ·   Derrota: −40¦Le tue mosse: +12   ·   Sconfitta: −40¦Hamlelerin: +12   ·   Yenilgi: −40¦Твои ходы: +12   ·   Поражение: −40
+Your moves: −12   ·   Loss: −40¦Deine Züge: −12   ·   Niederlage: −40¦Tes coups : −12   ·   Défaite : −40¦Tus jugadas: −12   ·   Derrota: −40¦Le tue mosse: −12   ·   Sconfitta: −40¦Hamlelerin: −12   ·   Yenilgi: −40¦Твои ходы: −12   ·   Поражение: −40
+Your moves: +12   ·   Draw: +5¦Deine Züge: +12   ·   Remis: +5¦Tes coups : +12   ·   Nulle : +5¦Tus jugadas: +12   ·   Tablas: +5¦Le tue mosse: +12   ·   Patta: +5¦Hamlelerin: +12   ·   Beraberlik: +5¦Твои ходы: +12   ·   Ничья: +5
+Your moves: −12   ·   Draw: +5¦Deine Züge: −12   ·   Remis: +5¦Tes coups : −12   ·   Nulle : +5¦Tus jugadas: −12   ·   Tablas: +5¦Le tue mosse: −12   ·   Patta: +5¦Hamlelerin: −12   ·   Beraberlik: +5¦Твои ходы: −12   ·   Ничья: +5
+Could not load saved games:¦Gespeicherte Spiele konnten nicht geladen werden:¦Impossible de charger les parties :¦No se pudieron cargar las partidas:¦Impossibile caricare le partite:¦Kayıtlı oyunlar yüklenemedi:¦Не удалось загрузить партии:
+Could not delete the game:¦Das Spiel konnte nicht gelöscht werden:¦Impossible de supprimer la partie :¦No se pudo eliminar la partida:¦Impossibile eliminare la partita:¦Oyun silinemedi:¦Не удалось удалить партию:
+Could not save the game:¦Das Spiel konnte nicht gespeichert werden:¦Impossible d'enregistrer la partie :¦No se pudo guardar la partida:¦Impossibile salvare la partita:¦Oyun kaydedilemedi:¦Не удалось сохранить партию:
+Really delete "{0}"?\nThis cannot be undone.¦„{0}“ wirklich löschen?\nDas kann nicht rückgängig gemacht werden.¦Vraiment supprimer « {0} » ?\nImpossible d'annuler.¦¿Seguro que quieres eliminar «{0}»?\nNo se puede deshacer.¦Eliminare davvero «{0}»?\nNon si può annullare.¦"{0}" gerçekten silinsin mi?\nBu geri alınamaz.¦Точно удалить «{0}»?\nЭто нельзя отменить.
+Delete game¦Spiel löschen¦Supprimer la partie¦Eliminar partida¦Elimina partita¦Oyunu sil¦Удалить партию
+Game¦Spiel¦Partie¦Partida¦Partita¦Oyun¦Партия
+settings¦Einstellungen¦paramètres¦ajustes¦impostazioni¦ayarlar¦настройки

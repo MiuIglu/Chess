@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -19,7 +19,7 @@ namespace Chess
         readonly Panel gamePanel, listPanel;
         Rectangle menuIconRect;
         int menuTitleY;
-        readonly Button btnMenuFriend, btnMenuCpu, btnMenuTrainer, btnMenuMiddle, btnMenuEnd, btnMenuSaved;
+        readonly Button btnMenuFriend, btnMenuCpu, btnMenuOpenings, btnMenuTrainer, btnMenuMiddle, btnMenuEnd, btnMenuSaved;
         readonly Bitmap menuIcon = Gfx.IconBitmap(128);
 
         // ---------- Game state ----------
@@ -41,6 +41,21 @@ namespace Chess
         Color flashColor;
         TrainerProfile trainer;
         bool trainerScored;
+        bool statsScored;         // this game's result was already added to the stats
+        int keptElo;              // trainer Elo saved on disk (middle/endgame training doesn't change it)
+        bool assisted;            // Play the Computer: a hint or take-back was used (no Elo bonus)
+        Opening opening;          // Openings mode: the computer plays this opening (mode is Computer)
+        bool inBook;              // the computer's last move came from the opening book
+        static Opening lastOpening;
+        readonly SettingsBadge modeGear;  // per-mode settings (evaluation bar)
+        readonly LampBadge hintLamp;      // hint: best move (Play the Computer only)
+        Position hintFor;                 // the position the hint belongs to
+        Move hintMove;
+        bool hintRunning;
+        // Evaluation bar: Stockfish score from White's point of view, per position
+        readonly Dictionary<Position, int> evalCache = new Dictionary<Position, int>();
+        int evalGen;
+        bool evalRunning;
         TrainerKind trainerKind = TrainerKind.FullGame;
         bool generating;          // a training position is being created
         bool endgamePromptShown;  // middlegame training: "keep playing?" was asked
@@ -75,6 +90,15 @@ namespace Chess
 
         public MainForm()
         {
+            L.Track(this);
+            L.Changed += delegate
+            {
+                foreach (ColumnHeader ch in list.Columns) ch.Text = L.T((string)ch.Tag);
+                UpdateTitle();
+                if (menuPanel.Visible) ShowMenuColors();
+                if (gamePanel.Visible && history.Count > 0) RefreshUI(false);
+                Invalidate(true);
+            };
             Text = "Chess";
             ClientSize = new Size(700, 900);
             MinimumSize = new Size(540, 680);
@@ -95,6 +119,7 @@ namespace Chess
             menuPanel.Paint += OnPaintMenu;
             btnMenuFriend = MenuButton("Play a Friend  (1 vs 1)", Pal.Green);
             btnMenuCpu = MenuButton("Play the Computer", Pal.MenuBlue);
+            btnMenuOpenings = MenuButton("Openings", Pal.MenuTeal);
             btnMenuTrainer = MenuButton("Personal Trainer", Pal.MenuPurple);
             btnMenuMiddle = MenuButton("Middlegame\nTraining", Pal.MenuPurpleDim);
             btnMenuEnd = MenuButton("Endgame\nTraining", Pal.MenuPurpleDim);
@@ -106,9 +131,11 @@ namespace Chess
             btnMenuEnd.Click += delegate { StartTrainer(TrainerKind.Endgame); };
             btnMenuFriend.Click += delegate { StartFriend(); };
             btnMenuCpu.Click += delegate { StartComputer(); };
+            btnMenuOpenings.Click += delegate { StartOpenings(); };
             btnMenuSaved.Click += delegate { ShowSavedList(); };
             menuPanel.Controls.Add(btnMenuFriend);
             menuPanel.Controls.Add(btnMenuCpu);
+            menuPanel.Controls.Add(btnMenuOpenings);
             menuPanel.Controls.Add(btnMenuTrainer);
             menuPanel.Controls.Add(btnMenuMiddle);
             menuPanel.Controls.Add(btnMenuEnd);
@@ -117,6 +144,16 @@ namespace Chess
             menuPanel.Controls.Add(MakeInfoBadge(new Point(14, 12)));
             menuPanel.Controls.Add(MakeDesignBadge(new Point(70, 12)));
             menuPanel.Controls.Add(MakeSettingsBadge(new Point(126, 12)));
+            menuPanel.Controls.Add(MakeStatsBadge(new Point(182, 12)));
+            learnMenu = MakeLearnBadge();
+            menuPanel.Controls.Add(learnMenu);
+            langMenu = MakeLanguageBadge();
+            menuPanel.Controls.Add(langMenu);
+            fullMenu = new FullscreenBadge();
+            fullMenu.Click += delegate { ToggleFullscreen(); };
+            tips.SetToolTip(fullMenu, L.T("Fullscreen on / off (F11)"));
+            L.Changed += delegate { tips.SetToolTip(fullMenu, L.T("Fullscreen on / off (F11)")); };
+            menuPanel.Controls.Add(fullMenu);
 
             // ===== Game screen =====
             gamePanel = new Panel();
@@ -136,11 +173,35 @@ namespace Chess
             status.TextAlign = ContentAlignment.MiddleCenter;
             status.ForeColor = Pal.Text;
             status.Font = new Font("Segoe UI", 16f, FontStyle.Bold);
-            status.Padding = new Padding(185, 0, 185, 0); // keep the text clear of the three round buttons
+            status.Padding = new Padding(240, 0, 240, 0); // keep the text clear of the four round buttons
             status.AutoEllipsis = true;
             status.Controls.Add(MakeInfoBadge(new Point(14, 5)));
             status.Controls.Add(MakeDesignBadge(new Point(70, 5)));
             status.Controls.Add(MakeSettingsBadge(new Point(126, 5)));
+            status.Controls.Add(MakeStatsBadge(new Point(182, 5)));
+            modeGear = new SettingsBadge();
+            modeGear.Size = new Size(40, 40);
+            modeGear.Click += delegate
+            {
+                if (ModeKey != null && Dialogs.ShowModeSettings(this, ModeKey, ModeTitle)) { RequestEval(); view.Invalidate(); }
+            };
+            tips.SetToolTip(modeGear, L.T("Settings for this mode (evaluation bar)"));
+            status.Controls.Add(modeGear);
+            hintLamp = new LampBadge();
+            hintLamp.Click += delegate { RequestHint(); };
+            tips.SetToolTip(hintLamp, L.T("Hint – show the best move (Play the Computer only)"));
+            status.Controls.Add(hintLamp);
+            Control learnGame = MakeLearnBadge();
+            status.Controls.Add(learnGame);
+            Control langGame = MakeLanguageBadge();
+            status.Controls.Add(langGame);
+            status.Resize += delegate
+            {
+                learnGame.Location = new Point(status.ClientSize.Width - 154, 5);
+                langGame.Location = new Point(status.ClientSize.Width - 204, 5);
+                modeGear.Location = new Point(status.ClientSize.Width - 54, 8);
+                hintLamp.Location = new Point(status.ClientSize.Width - 102, 8);
+            };
 
             caps = new BoardView();
             caps.Dock = DockStyle.Top;
@@ -219,6 +280,7 @@ namespace Chess
             list.Columns.Add("Date", 125);
             list.Columns.Add("Moves", 60, HorizontalAlignment.Right);
             list.Columns.Add("Result", 140);
+            foreach (ColumnHeader ch in list.Columns) { ch.Tag = ch.Text; ch.Text = L.T(ch.Text); }
             list.DoubleClick += delegate { OpenSelected(); };
             list.SelectedIndexChanged += delegate { UpdateListButtons(); };
             list.KeyDown += delegate(object s, KeyEventArgs e)
@@ -275,7 +337,7 @@ namespace Chess
             BrilliantBadge b = new BrilliantBadge();
             b.Location = at;
             b.Click += delegate { Dialogs.ShowBrilliantInfo(this); };
-            tips.SetToolTip(b, "Brilliant moves – what does !! mean?");
+            tips.SetToolTip(b, L.T("Brilliant moves – what does !! mean?"));
             return b;
         }
 
@@ -288,7 +350,7 @@ namespace Chess
             {
                 if (Dialogs.ShowDesign(this)) { view.Invalidate(); caps.Invalidate(); menuPanel.Invalidate(); }
             };
-            tips.SetToolTip(b, "Design – change the board and the pieces");
+            tips.SetToolTip(b, L.T("Design – change the board and the pieces"));
             return b;
         }
 
@@ -301,7 +363,72 @@ namespace Chess
             {
                 if (Dialogs.ShowSettings(this)) ApplyColors();
             };
-            tips.SetToolTip(b, "Settings");
+            tips.SetToolTip(b, L.T("Settings"));
+            return b;
+        }
+
+        // Bar-chart button: your statistics
+        Control MakeStatsBadge(Point at)
+        {
+            StatsBadge b = new StatsBadge();
+            b.Location = at;
+            b.Click += delegate
+            {
+                int rating = TrainerProfile.Load().Elo;
+                Dialogs.ShowStats(this, PlayerStats.Current, rating);
+            };
+            tips.SetToolTip(b, L.T("Stats"));
+            return b;
+        }
+
+        Control learnMenu, langMenu;
+        FullscreenBadge fullMenu;
+
+        // ---------- Fullscreen (F11 or the button in the menu; Esc leaves it) ----------
+        bool fullscreen;
+        FormWindowState stateBefore;
+        Rectangle boundsBefore;
+
+        void ToggleFullscreen()
+        {
+            if (!fullscreen)
+            {
+                stateBefore = WindowState;
+                boundsBefore = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+                WindowState = FormWindowState.Normal;
+                FormBorderStyle = FormBorderStyle.None;
+                Bounds = Screen.FromControl(this).Bounds; // covers the taskbar too
+                fullscreen = true;
+            }
+            else
+            {
+                FormBorderStyle = FormBorderStyle.Sizable;
+                Bounds = boundsBefore;
+                WindowState = stateBefore;
+                fullscreen = false;
+            }
+            if (fullMenu != null) { fullMenu.IsFull = fullscreen; fullMenu.Invalidate(); }
+        }
+
+        // Round flag of the current language: click to choose another language
+        Control MakeLanguageBadge()
+        {
+            LanguageBadge b = new LanguageBadge();
+            b.Click += delegate { L.Choose(this, false); };
+            L.Changed += delegate { b.Invalidate(); tips.SetToolTip(b, L.T("Language")); };
+            tips.SetToolTip(b, L.T("Language"));
+            return b;
+        }
+
+        // Round knight button (top-right corner): Learn Chess – how the pieces move, rules, exercises
+        Control MakeLearnBadge()
+        {
+            LearnBadge b = new LearnBadge();
+            b.Click += delegate
+            {
+                using (LearnForm f = new LearnForm()) f.ShowDialog(this);
+            };
+            tips.SetToolTip(b, L.T("Learn Chess – how the pieces move, rules and exercises"));
             return b;
         }
 
@@ -326,14 +453,15 @@ namespace Chess
             list.BackColor = Pal.Panel;
             list.ForeColor = Pal.Text;
             listEmpty.ForeColor = Pal.TextDim;
-            Recolor(this);
             btnMenuFriend.BackColor = Pal.Green;
             btnMenuCpu.BackColor = Pal.MenuBlue;
+            btnMenuOpenings.BackColor = Pal.MenuTeal;
             btnMenuTrainer.BackColor = Pal.MenuPurple;
             btnMenuSaved.BackColor = Pal.MenuBrown;
-            ShowMenuColors();
             UpdateListButtons();
             RefreshUI(false);
+            Recolor(this);        // text colors last, so they fit the new button colors
+            ShowMenuColors();
             Invalidate(true);
         }
 
@@ -341,7 +469,7 @@ namespace Chess
         {
             foreach (Control c in parent.Controls)
             {
-                if (c is Button) c.ForeColor = Pal.ButtonText;
+                if (c is Button) c.ForeColor = Pal.TextOn(c.BackColor);
                 else if (c is Label && c != listEmpty && c != status) c.ForeColor = Pal.Text;
                 Recolor(c);
             }
@@ -381,9 +509,10 @@ namespace Chess
         {
             if (!gamePanel.Visible) { Text = "Chess"; return; }
             if (mode == GameMode.Friend) Text = "Chess – playing a friend";
+            else if (mode == GameMode.Computer && opening != null) Text = "Chess – " + opening.Name + " (" + elo + " Elo)";
             else if (mode == GameMode.Computer) Text = "Chess – playing the computer (" + elo + " Elo)";
-            else if (mode == GameMode.Trainer) Text = "Chess – " + TrainerTitle + " (" + elo + " Elo)";
-            else Text = "Chess – " + (replayGame != null ? replayGame.Name : "replay");
+            else if (mode == GameMode.Trainer) Text = L.T("Chess") + " – " + L.T(TrainerTitle) + " (" + elo + " Elo)";
+            else Text = L.T("Chess") + " – " + (replayGame != null ? replayGame.Name : L.T("replay"));
         }
 
         void ShowMenu()
@@ -402,20 +531,21 @@ namespace Chess
             bool unlocked = TrainingUnlocked(profile);
             btnMenuMiddle.Text = unlocked ? "Middlegame\nTraining" : "Middlegame\n(locked)";
             btnMenuEnd.Text = unlocked ? "Endgame\nTraining" : "Endgame\n(locked)";
-            Color c = unlocked ? Pal.MenuPurpleDim : Pal.Locked;
+            Color c = unlocked ? Pal.MenuPurple : Pal.Locked; // same color as Personal Trainer once unlocked
             btnMenuMiddle.BackColor = c;
             btnMenuEnd.BackColor = c;
-            btnMenuMiddle.ForeColor = btnMenuEnd.ForeColor = unlocked ? Pal.ButtonText : Pal.LockedText;
-            tips.SetToolTip(btnMenuMiddle, unlocked ? "" : "Finish one game against your Personal Trainer to unlock");
-            tips.SetToolTip(btnMenuEnd, unlocked ? "" : "Finish one game against your Personal Trainer to unlock");
+            btnMenuMiddle.ForeColor = btnMenuEnd.ForeColor = unlocked ? Pal.TextOn(c) : Pal.LockedText;
+            tips.SetToolTip(btnMenuMiddle, unlocked ? "" : L.T("Finish one game against your Personal Trainer to unlock"));
+            tips.SetToolTip(btnMenuEnd, unlocked ? "" : L.T("Finish one game against your Personal Trainer to unlock"));
         }
 
         void LayoutMenu()
         {
             int w = menuPanel.ClientSize.Width, h = menuPanel.ClientSize.Height;
             // Big buttons; the trainer row is split into three: Middlegame | Personal Trainer | Endgame
-            int bw = Math.Min(560, w - 40), bh = 86, gap = 18, small = 10;
-            int block = 120 + 16 + 56 + 34 + 40 + 4 * bh + 3 * gap;
+            int bw = Math.Min(560, w - 40), gap = 18, small = 10;
+            int bh = Math.Max(56, Math.Min(86, (h - 266 - 20 - 4 * gap) / 5));
+            int block = 120 + 16 + 56 + 34 + 40 + 5 * bh + 4 * gap;
             int top = Math.Max(10, (h - block) / 2);
             menuIconRect = new Rectangle((w - 120) / 2, top, 120, 120);
             menuTitleY = top + 136;
@@ -423,12 +553,16 @@ namespace Chess
             int x0 = (w - bw) / 2;
             btnMenuFriend.Bounds = new Rectangle(x0, y, bw, bh); y += bh + gap;
             btnMenuCpu.Bounds = new Rectangle(x0, y, bw, bh); y += bh + gap;
+            btnMenuOpenings.Bounds = new Rectangle(x0, y, bw, bh); y += bh + gap;
             int third = (bw - 2 * small) / 3;
             btnMenuMiddle.Bounds = new Rectangle(x0, y, third, bh);
             btnMenuTrainer.Bounds = new Rectangle(x0 + third + small, y, bw - 2 * third - 2 * small, bh);
             btnMenuEnd.Bounds = new Rectangle(x0 + bw - third, y, third, bh);
             y += bh + gap;
             btnMenuSaved.Bounds = new Rectangle(x0, y, bw, bh);
+            if (learnMenu != null) learnMenu.Location = new Point(w - 60, 12);
+            if (langMenu != null) langMenu.Location = new Point(w - 116, 12);
+            if (fullMenu != null) fullMenu.Location = new Point(w - 172, 12);
             menuPanel.Invalidate();
         }
 
@@ -447,8 +581,8 @@ namespace Chess
             using (Brush gray = new SolidBrush(Pal.TextDim))
             {
                 sf.Alignment = StringAlignment.Center;
-                g.DrawString("Chess", title, white, new RectangleF(0, menuTitleY, w, 60), sf);
-                g.DrawString("Choose how you want to play", sub, gray, new RectangleF(0, menuTitleY + 60, w, 30), sf);
+                g.DrawString(L.T("Chess"), title, white, new RectangleF(0, menuTitleY, w, 60), sf);
+                g.DrawString(L.T("Choose how you want to play"), sub, gray, new RectangleF(0, menuTitleY + 60, w, 30), sf);
             }
         }
 
@@ -465,6 +599,7 @@ namespace Chess
         {
             int e = lastElo, c = lastColor;
             if (!Dialogs.AskComputerSetup(this, ref e, ref c)) return;
+            opening = null;
             lastElo = e; lastColor = c;
             elo = e;
             humanWhite = c == 0 || (c == 2 && rnd.Next(2) == 0);
@@ -474,6 +609,54 @@ namespace Chess
             SetupBar();
             ShowScreen(gamePanel);
             MaybeComputerMove();
+        }
+
+        // Openings: the computer plays a chosen opening's well-known lines at your trainer's Elo
+        void StartOpenings()
+        {
+            Opening op = Dialogs.AskOpening(this, lastOpening);
+            if (op == null) return;
+            lastOpening = opening = op;
+            inBook = false;
+            elo = TrainerProfile.Load().Elo;
+            humanWhite = !op.ComputerWhite;
+            flipped = !humanWhite;
+            mode = GameMode.Computer;
+            NewGame();
+            SetupBar();
+            ShowScreen(gamePanel);
+            Flash(op.Name + " – " + (humanWhite ? (op.YourFirstMove != null ? L.F("you play White, start with {0}", op.YourFirstMove) : L.T("you play White")) : L.T("you play Black")),
+                  Pal.MenuTeal);
+            MaybeComputerMove();
+        }
+
+        const int OpeningPhasePlies = 24;   // first 12 moves each: stay true to the opening
+
+        const int OpeningBlunderCp = 250;   // only skip an opening move if it simply loses material
+
+        // Out of book in the opening: always play a typical move of the opening (in the order
+        // of its lines), no matter whether it's the engine's top move. Only a move that would
+        // throw away material is skipped. Without any such move, the engine's best move.
+        // Runs on the search thread.
+        static Move OpeningStyleMove(Opening op, List<Position> snap, int at, Func<bool> stop)
+        {
+            List<Move> plan = op.PlanMoves(snap[at]);
+            if (Stockfish.Available)
+            {
+                try
+                {
+                    int best = Stockfish.Evaluate(snap, at, (List<Move>)null, 10);
+                    for (int i = 0; i < plan.Count && i < 8; i++)
+                        if (Stockfish.Evaluate(snap, at, plan[i], 10) >= best - OpeningBlunderCp) return plan[i];
+                    return Stockfish.BestMove(snap, at, 3200, 600);
+                }
+                catch { }
+            }
+            // Built-in engine: same idea at a shallow depth
+            int bestScore = Engine.Analyze(snap[at], null, 2);
+            foreach (Move pm in plan)
+                if (Engine.Analyze(snap[at], pm, 2) >= bestScore - OpeningBlunderCp) return pm;
+            return Engine.BestMove(snap[at], 1400, stop, new Random());
         }
 
         bool IsCpu { get { return mode == GameMode.Computer || mode == GameMode.Trainer; } }
@@ -507,21 +690,24 @@ namespace Chess
             }
             bool show = kind == TrainerKind.FullGame ? profile.ShowIntro
                       : kind == TrainerKind.Middlegame ? profile.ShowMiddleIntro : profile.ShowEndIntro;
+            int color = profile.ColorChoice;
             if (show)
             {
                 bool dontShowAgain;
                 bool start = kind == TrainerKind.FullGame
-                    ? Dialogs.ShowTrainerIntro(this, profile.Elo, out dontShowAgain)
-                    : Dialogs.ShowTrainingIntro(this, kind, profile.Elo, out dontShowAgain);
+                    ? Dialogs.ShowTrainerIntro(this, profile.Elo, ref color, out dontShowAgain)
+                    : Dialogs.ShowTrainingIntro(this, kind, profile.Elo, ref color, out dontShowAgain);
                 if (!start) return;
                 if (dontShowAgain)
                 {
                     if (kind == TrainerKind.FullGame) profile.ShowIntro = false;
                     else if (kind == TrainerKind.Middlegame) profile.ShowMiddleIntro = false;
                     else profile.ShowEndIntro = false;
-                    profile.Save();
                 }
             }
+            else if (!Dialogs.AskTrainerColor(this, ref color)) return;
+            profile.ColorChoice = color;
+            profile.Save();
             mode = GameMode.Trainer;
             trainerKind = kind;
             SetupBar();
@@ -534,9 +720,9 @@ namespace Chess
         void NewTrainerGame()
         {
             trainer = TrainerProfile.Load();
-            humanWhite = trainer.NextGameWhite;
-            trainer.NextGameWhite = !humanWhite;
+            humanWhite = trainer.TakeNextColor(rnd);
             trainer.Save();
+            keptElo = trainer.Elo;
             elo = trainer.Elo;
             flipped = !humanWhite;
             string youPlay = "You play " + (humanWhite ? "White" : "Black") + " – Trainer: " + elo + " Elo";
@@ -581,8 +767,29 @@ namespace Chess
         {
             if (trainer == null) return;
             trainer.Elo = TrainerProfile.Clamp(trainer.Elo + delta);
-            trainer.Save();
+            SaveTrainer();
             elo = trainer.Elo;
+        }
+
+        // Middlegame / endgame training: the trainer adapts during the game, but your rating
+        // (the saved trainer Elo) only changes in full games against the trainer.
+        bool PracticeTraining { get { return mode == GameMode.Trainer && trainerKind != TrainerKind.FullGame; } }
+
+        void SaveTrainer()
+        {
+            if (!PracticeTraining) { trainer.Save(); return; }
+            int live = trainer.Elo;
+            trainer.Elo = keptElo;
+            trainer.Save();
+            trainer.Elo = live;
+        }
+
+        // Play the Computer: beating a computer at least 400 Elo above your trainer gives
+        // +40 Elo for every full 400 Elo of difference. Losing costs nothing.
+        public static int ComputerWinBonus(int computerElo, int rating)
+        {
+            int steps = (computerElo - rating) / 400;
+            return steps >= 1 ? 40 * steps : 0;
         }
 
         void ShowSavedList()
@@ -590,14 +797,14 @@ namespace Chess
             list.Items.Clear();
             List<SavedGame> games = new List<SavedGame>();
             try { games = Storage.All(); }
-            catch (Exception ex) { Msg.Show(this, "Could not load saved games:\n" + ex.Message, "Error"); }
+            catch (Exception ex) { Msg.Show(this, L.T("Could not load saved games:") + "\n" + ex.Message, "Error"); }
             foreach (SavedGame g in games)
             {
                 ListViewItem it = new ListViewItem(g.Name);
                 it.SubItems.Add(g.Opponent);
                 it.SubItems.Add(g.Date.ToString("yyyy-MM-dd HH:mm"));
                 it.SubItems.Add(g.Moves.Count.ToString());
-                it.SubItems.Add(g.Result);
+                it.SubItems.Add(L.T(g.Result));
                 it.Tag = g;
                 list.Items.Add(it);
             }
@@ -643,12 +850,12 @@ namespace Chess
         {
             SavedGame g = SelectedGame;
             if (g == null) return;
-            if (Msg.Show(this, "Really delete \"" + g.Name + "\"?\nThis cannot be undone.",
+            if (Msg.Show(this, L.F("Really delete \"{0}\"?\nThis cannot be undone.", g.Name),
                                 "Delete game", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                                 MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 return;
             try { File.Delete(g.FilePath); }
-            catch (Exception ex) { Msg.Show(this, "Could not delete the game:\n" + ex.Message, "Error"); }
+            catch (Exception ex) { Msg.Show(this, L.T("Could not delete the game:") + "\n" + ex.Message, "Error"); }
             ShowSavedList();
         }
 
@@ -701,6 +908,11 @@ namespace Chess
             dirty = false;
             currentSave = null;
             trainerScored = false;
+            statsScored = false;
+            assisted = false;
+            inBook = false;
+            evalCache.Clear();
+            evalGen++;
             generating = false;
             endgamePromptShown = false;
             trainingFinished = false;
@@ -741,21 +953,21 @@ namespace Chess
                     int s = Stockfish.Evaluate(history, idx, (List<Move>)null, 12);
                     int you = history[idx].WhiteToMove == humanWhite ? s : -s;
                     string verdict = you > 60 ? "you are better" : you < -60 ? "the trainer is better" : "about equal";
-                    evalText = "\n\nFinal evaluation: " + FormatEval(you) + "  (" + verdict + ")";
+                    evalText = "\n\n" + L.T("Final evaluation:") + " " + FormatEval(you) + "  (" + L.T(verdict) + ")";
                 }
                 catch { }
             }
             RefreshUI(false);
-            Msg.Show(this, "Training finished." + evalText + "\n\nTrainer rating: " + elo + " Elo" +
-                            "\n\nClick \"New Game\" for a fresh middlegame position.",
+            Msg.Show(this, L.T("Training finished.") + evalText + "\n\n" + L.F("Trainer rating: {0} Elo", elo) + "\n\n" + L.T("Click \"New Game\" for a fresh middlegame position."),
+                            
                             "Middlegame training", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         // e.g. "+1.3" or "mate" (from the player's point of view)
         static string FormatEval(int cp)
         {
-            if (cp > 9000) return "you have a forced mate";
-            if (cp < -9000) return "the trainer has a forced mate";
+            if (cp > 9000) return L.T("you have a forced mate");
+            if (cp < -9000) return L.T("the trainer has a forced mate");
             return (cp / 100.0).ToString("+0.0;-0.0;0.0", System.Globalization.CultureInfo.InvariantCulture);
         }
 
@@ -802,7 +1014,8 @@ namespace Chess
             string date = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
             if (currentSave == null)
             {
-                string suggestion = mode == GameMode.Computer ? "vs Computer (" + elo + " Elo), " + date
+                string suggestion = mode == GameMode.Computer && opening != null ? opening.Name + " (" + elo + " Elo), " + date
+                    : mode == GameMode.Computer ? "vs Computer (" + elo + " Elo), " + date
                     : mode == GameMode.Trainer ? TrainerTitle + " vs Trainer (" + elo + " Elo), " + date
                     : "Game from " + date;
                 string name = Dialogs.AskName(this, suggestion);
@@ -829,7 +1042,7 @@ namespace Chess
             try { Storage.Save(currentSave); }
             catch (Exception ex)
             {
-                Msg.Show(this, "Could not save the game:\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Msg.Show(this, L.T("Could not save the game:") + "\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
             dirty = false;
@@ -873,6 +1086,7 @@ namespace Chess
         void Undo()
         {
             if (!CanUndo()) return;
+            if (mode == GameMode.Computer) assisted = true;
             CancelThinking();
             idx--;
             if (mode == GameMode.Computer)
@@ -982,6 +1196,11 @@ namespace Chess
                         if (i >= history.Count || history[i] != target) return; // move was taken back meanwhile
                         target.Brilliant = true;
                         if (currentSave != null) dirty = true;
+                        if (mode == GameMode.Computer || mode == GameMode.Trainer)
+                        {
+                            PlayerStats.Current.Brilliant++;
+                            PlayerStats.Current.Save();
+                        }
                         SetFlash("Brilliant move!!", Gfx.Brilliant);
                         RefreshUI(false);
                     });
@@ -1011,6 +1230,17 @@ namespace Chess
             List<Position> snap = history.GetRange(0, idx + 1);
             int at = idx;
             int e = elo;
+            Move book = new Move(-1, -1, 0); string variation = null;
+            bool fromBook = mode == GameMode.Computer && opening != null && opening.BookMove(snap[at], rnd, out book, out variation);
+            if (opening != null && mode == GameMode.Computer)
+            {
+                if (fromBook) SetFlash(opening.Name + (variation.Length > 0 ? " – " + variation : ""), Pal.MenuTeal);
+                else if (inBook) SetFlash((at < OpeningPhasePlies ? "Left the known lines – the computer keeps to the ideas of the opening"
+                                                         : "End of the known lines – the computer plays on by itself"), Pal.AccentOrange);
+                inBook = fromBook;
+            }
+            Opening op = mode == GameMode.Computer ? opening : null;
+            bool openingPhase = op != null && !fromBook && at < OpeningPhasePlies;
             // Trainer: judge the move you just played before answering it
             bool judge = mode == GameMode.Trainer && at > 0 && snap[at - 1].WhiteToMove == humanWhite;
             RefreshUI(false);
@@ -1029,7 +1259,11 @@ namespace Chess
                 Move m;
                 try
                 {
-                    if (e >= 1320 && Stockfish.Available)
+                    if (fromBook)
+                        m = book;
+                    else if (openingPhase)
+                        m = OpeningStyleMove(op, snap, at, stop);
+                    else if (e >= 1320 && Stockfish.Available)
                         m = Stockfish.BestMove(snap, at, e, e >= 3200 ? 1500 : 800);
                     else
                         m = Engine.BestMove(snap[at], e, stop, rnd);
@@ -1055,7 +1289,7 @@ namespace Chess
             {
                 int delta = TrainerProfile.DeltaForMove(loss);
                 ChangeTrainerElo(delta);
-                SetFlash(TrainerProfile.QualityName(loss) + "   Trainer " + (delta > 0 ? "+" : "") + delta + " → " + elo + " Elo",
+                SetFlash(L.T(TrainerProfile.QualityName(loss)) + "   " + L.T("Trainer") + " " + (delta > 0 ? "+" : "") + delta + " → " + elo + " Elo",
                          delta > 0 ? Pal.AccentGreen : Pal.AccentOrange);
             }
             if (m.From < 0) { RefreshUI(false); return; }
@@ -1079,55 +1313,56 @@ namespace Chess
 
             if (mode == GameMode.Replay)
             {
-                msg = "Move " + viewIdx + " of " + idx;
-                if (viewIdx == idx && res != GameResult.Ongoing) msg += "  –  " + ResultText(viewIdx);
+                msg = L.F("Move {0} of {1}", viewIdx, idx);
+                if (viewIdx == idx && res != GameResult.Ongoing) msg += "  –  " + L.T(ResultText(viewIdx));
                 col = blue;
             }
             else
             {
                 string side = p.WhiteToMove ? "White" : "Black";
+string cpuWins = L.T("Checkmate! The " + CpuName + " wins.");
                 bool humanToMove = p.WhiteToMove == humanWhite;
                 switch (res)
                 {
                     case GameResult.Checkmate:
                         if (IsCpu)
-                            msg = humanToMove ? "Checkmate! The " + CpuName + " wins." : "Checkmate! You win!";
+                            msg = humanToMove ? cpuWins : L.T("Checkmate! You win!");
                         else
-                            msg = "Checkmate! " + (p.WhiteToMove ? "Black" : "White") + " wins.";
+                            msg = L.T("Checkmate! " + (p.WhiteToMove ? "Black" : "White") + " wins.");
                         col = Pal.AccentYellow;
                         break;
                     case GameResult.Stalemate:
-                        msg = "Draw – stalemate."; col = blue; break;
+                        msg = L.T("Draw – stalemate."); col = blue; break;
                     case GameResult.InsufficientMaterial:
-                        msg = "Draw – insufficient material."; col = blue; break;
+                        msg = L.T("Draw – insufficient material."); col = blue; break;
                     case GameResult.FiftyMoves:
-                        msg = "Draw – 50-move rule."; col = blue; break;
+                        msg = L.T("Draw – 50-move rule."); col = blue; break;
                     case GameResult.Repetition:
-                        msg = "Draw – threefold repetition."; col = blue; break;
+                        msg = L.T("Draw – threefold repetition."); col = blue; break;
                     default:
                         if (IsCpu)
-                            msg = humanToMove ? "Your move" : (mode == GameMode.Trainer ? "Trainer" : "Computer") + " is thinking …";
+                            msg = L.T(humanToMove ? "Your move" : (mode == GameMode.Trainer ? "Trainer" : "Computer") + " is thinking …");
                         else
-                            msg = side + " to move";
-                        if (mode == GameMode.Trainer) msg += "   ·   Trainer " + elo + " Elo";
-                        if (Rules.InCheck(p)) { msg += " – Check!"; col = Pal.AccentRed; }
+                            msg = L.T(side + " to move");
+                        if (mode == GameMode.Trainer) msg += "   ·   " + L.F("Trainer {0} Elo", elo);
+                        if (Rules.InCheck(p)) { msg += " – " + L.T("Check!"); col = Pal.AccentRed; }
                         break;
                 }
                 if (trainingFinished && res == GameResult.Ongoing)
                 {
-                    msg = "Training finished – click New Game for a new position";
+                    msg = L.T("Training finished – click New Game for a new position");
                     col = TrainerColor;
                 }
                 if (Viewing)
                 {
-                    msg = "Reviewing: move " + viewIdx + " of " + idx;
+                    msg = L.F("Reviewing: move {0} of {1}", viewIdx, idx);
                     col = blue;
                 }
             }
             if (flash != null) { msg = flash; col = flashColor; }
             if (generating)
             {
-                msg = "Setting up a new " + (trainerKind == TrainerKind.Middlegame ? "middlegame" : "endgame") + " position …";
+                msg = L.T("Setting up a new " + (trainerKind == TrainerKind.Middlegame ? "middlegame" : "endgame") + " position …");
                 col = TrainerColor;
             }
             status.Text = msg;
@@ -1145,12 +1380,47 @@ namespace Chess
             SetEnabled(btnMenu, true, BtnColor, BtnOff);
             SetEnabled(btnToList, true, BtnColor, BtnOff);
             UpdateTitle();
+            modeGear.Visible = ModeKey != null;
+            hintLamp.Visible = HintsAllowed;
+            RequestEval();
             view.Invalidate();
             caps.Invalidate();
 
             if (announce && res != GameResult.Ongoing && mode != GameMode.Replay)
             {
                 string boxMsg = msg;
+                int eloBefore = 0, eloAfter = 0;   // shown in the Elo pop-up after the game
+                string eloReason = null;
+                int you = res == GameResult.Checkmate ? (p.WhiteToMove == humanWhite ? -1 : 1) : 0;
+                if (!statsScored && (mode == GameMode.Computer || mode == GameMode.Trainer))
+                {
+                    statsScored = true;
+                    PlayerStats st = PlayerStats.Current;
+                    if (humanWhite) st.WhiteGames++; else st.BlackGames++;
+                    if (mode == GameMode.Computer && opening == null)
+                    {
+                        st.AddComputerGame(elo, you);
+                        TrainerProfile tp = TrainerProfile.Load();
+                        int bonus = you > 0 ? ComputerWinBonus(elo, tp.Elo) : 0;
+                        if (bonus > 0 && assisted)
+                            boxMsg += "\n\n" + L.T("No Elo bonus this time – you used a hint or took back a move.");
+                        else if (bonus > 0)
+                        {
+                            int before = tp.Elo;
+                            tp.Elo = TrainerProfile.Clamp(tp.Elo + bonus);
+                            tp.Save();
+                            eloBefore = before; eloAfter = tp.Elo;
+                            eloReason = "You beat a computer " + (elo - before) + " Elo stronger than you!";
+                        }
+                    }
+                    else if (trainerKind == TrainerKind.FullGame)
+                    {
+                        if (you > 0) st.TrainerWins++; else if (you < 0) st.TrainerLosses++;
+                    }
+                    else if (you > 0 && trainerKind == TrainerKind.Middlegame) st.MiddleWins++;
+                    else if (you > 0 && trainerKind == TrainerKind.Endgame) st.EndWins++;
+                    st.Save();
+                }
                 if (mode == GameMode.Trainer && !trainerScored && trainer != null)
                 {
                     // Rate the finished game once: win = trainer gets stronger, loss = weaker
@@ -1159,15 +1429,30 @@ namespace Chess
                     int before = trainer.Elo;
                     trainer.Games++;
                     if (outcome > 0) trainer.Wins++; else if (outcome < 0) trainer.Losses++; else trainer.Draws++;
-                    ChangeTrainerElo(TrainerProfile.DeltaForResult(outcome));
-                    boxMsg = (outcome > 0 ? "Checkmate! You win!" : outcome < 0 ? "Checkmate! The trainer wins." : ResultText(viewIdx) + ".") +
-                             "\n\nTrainer rating: " + before + " → " + trainer.Elo + " Elo" +
-                             "\nYour record: " + trainer.Wins + " wins, " + trainer.Draws + " draws, " + trainer.Losses + " losses";
+                    string head = L.T(outcome > 0 ? "Checkmate! You win!" : outcome < 0 ? "Checkmate! The trainer wins." : ResultText(viewIdx) + ".");
+                    if (PracticeTraining)
+                    {
+                        // training only: the trainer adapted during the game, your rating stays the same
+                        SaveTrainer();
+                        boxMsg = head + "\n\n" + L.F("Trainer during this training: {0} → {1} Elo", keptElo, trainer.Elo) +
+                                 "\n" + L.F("Your rating stays at {0} Elo – only full games against the Personal Trainer change it.", keptElo);
+                    }
+                    else
+                    {
+                        ChangeTrainerElo(TrainerProfile.DeltaForResult(outcome));
+                        int moves = before - keptElo, result = trainer.Elo - before;
+                        eloBefore = keptElo; eloAfter = trainer.Elo;
+                        eloReason = "Your moves: " + (moves >= 0 ? "+" : "−") + Math.Abs(moves) + "   ·   " +
+                                    (outcome > 0 ? "Win" : outcome < 0 ? "Loss" : "Draw") + ": " + (result >= 0 ? "+" : "−") + Math.Abs(result);
+                        boxMsg = head + "\n\n" + L.F("Trainer rating: {0} → {1} Elo", before, trainer.Elo) +
+                                 "\n" + L.F("Your record: {0} wins, {1} draws, {2} losses", trainer.Wins, trainer.Draws, trainer.Losses);
+                    }
                     UpdateTitle();
                 }
                 Update();
                 view.Update();
                 Msg.Show(this, boxMsg, "Game over", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (eloReason != null) Dialogs.ShowEloChange(this, eloBefore, eloAfter, eloReason);
             }
         }
 
@@ -1175,10 +1460,16 @@ namespace Chess
         {
             b.Enabled = on;
             b.BackColor = on ? onColor : offColor;
+            b.ForeColor = Pal.TextOn(onColor);
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (keyData == Keys.F11 || (keyData == Keys.Escape && fullscreen && (!gamePanel.Visible || viewIdx == idx)))
+            {
+                ToggleFullscreen();
+                return true;
+            }
             if (gamePanel.Visible)
             {
                 if (keyData == Keys.Left) { ViewTo(viewIdx - 1); return true; }
@@ -1210,9 +1501,200 @@ namespace Chess
         void Geometry(out int sz, out int ox, out int oy)
         {
             int w = view.ClientSize.Width, h = view.ClientSize.Height;
-            sz = Math.Max(8, (Math.Min(w, h) - 16) / 8);
-            ox = (w - sz * 8) / 2;
+            int bar = EvalBarOn ? Math.Max(22, Math.Min(w, h) / 24) + 10 : 0;   // room for the evaluation bar
+            sz = Math.Max(8, (Math.Min(w - bar, h) - 16) / 8);
+            ox = (w - sz * 8 - bar) / 2 + bar;
             oy = (h - sz * 8) / 2;
+        }
+
+        // ================= Evaluation bar =================
+
+        // ================= Hints =================
+
+        // Only in "Play the Computer" – not against the trainer, in training or in Openings
+        bool HintsAllowed { get { return mode == GameMode.Computer && opening == null; } }
+
+        void RequestHint()
+        {
+            if (!HintsAllowed || hintRunning || Viewing || thinking) return;
+            if (Cur.WhiteToMove != humanWhite || ResultAt(idx) != GameResult.Ongoing) return;
+            if (hintFor == Cur) return;   // already shown
+            hintRunning = true;
+            Flash("Looking for the best move …", Pal.AccentYellow);
+            List<Position> snap = history.GetRange(0, idx + 1);
+            int at = idx;
+            Position target = history[idx];
+            Thread t = new Thread(delegate()
+            {
+                Move m;
+                try
+                {
+                    m = Stockfish.Available ? Stockfish.BestMove(snap, at, 3200, 1000)
+                                            : Engine.BestMove(snap[at], 3200, delegate { return false; }, new Random());
+                }
+                catch { m = new Move(-1, -1, 0); }
+                try
+                {
+                    BeginInvoke((Action)delegate
+                    {
+                        hintRunning = false;
+                        if (m.From < 0 || idx >= history.Count || history[idx] != target) { RefreshUI(false); return; }
+                        hintFor = target;
+                        hintMove = m;
+                        assisted = true;
+                        Flash(L.T("Hint:") + " " + Stockfish.SquareName(m.From) + " → " + Stockfish.SquareName(m.To), Pal.AccentYellow);
+                    });
+                }
+                catch { }
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        // Yellow squares and an arrow for the hint move
+        void DrawHint(Graphics g, int sz, int ox, int oy)
+        {
+            if (hintFor == null || hintFor != Cur || viewIdx != idx) return;
+            int fr, fc, tr, tc;
+            ToScreen(hintMove.From, out fr, out fc);
+            ToScreen(hintMove.To, out tr, out tc);
+            using (Brush b = new SolidBrush(Color.FromArgb(110, 255, 200, 40)))
+            {
+                g.FillRectangle(b, ox + fc * sz, oy + fr * sz, sz, sz);
+                g.FillRectangle(b, ox + tc * sz, oy + tr * sz, sz, sz);
+            }
+            using (Pen arrow = new Pen(Color.FromArgb(200, 240, 160, 20), Math.Max(3f, sz * 0.14f)))
+            {
+                arrow.CustomEndCap = new AdjustableArrowCap(3f, 3f, true);
+                arrow.StartCap = LineCap.Round;
+                g.DrawLine(arrow, ox + fc * sz + sz / 2f, oy + fr * sz + sz / 2f, ox + tc * sz + sz / 2f, oy + tr * sz + sz / 2f);
+            }
+        }
+
+        // Which mode's settings apply right now (null in replays)
+        string ModeKey
+        {
+            get
+            {
+                if (mode == GameMode.Friend) return "Friend";
+                if (mode == GameMode.Computer) return opening != null ? "Openings" : "Computer";
+                if (mode == GameMode.Trainer)
+                    return trainerKind == TrainerKind.Middlegame ? "Middlegame" : trainerKind == TrainerKind.Endgame ? "Endgame" : "Trainer";
+                return null;
+            }
+        }
+
+        string ModeTitle
+        {
+            get
+            {
+                switch (ModeKey)
+                {
+                    case "Friend": return "Play a Friend";
+                    case "Computer": return "Play the Computer";
+                    case "Openings": return "Openings";
+                    case "Trainer": return "Personal Trainer";
+                    case "Middlegame": return "Middlegame Training";
+                    case "Endgame": return "Endgame Training";
+                }
+                return "Game";
+            }
+        }
+
+        bool EvalBarOn { get { return gamePanel != null && gamePanel.Visible && Theme.EvalBar(ModeKey) && !generating; } }
+
+        // Evaluates the shown position in the background (once per position)
+        void RequestEval()
+        {
+            if (!EvalBarOn || history.Count == 0 || evalRunning) return;
+            Position p = history[viewIdx];
+            if (evalCache.ContainsKey(p) || ResultAt(viewIdx) != GameResult.Ongoing) return;
+            evalRunning = true;
+            int gen = evalGen;
+            List<Position> snap = history.GetRange(0, viewIdx + 1);
+            int at = viewIdx;
+            Thread t = new Thread(delegate()
+            {
+                int s = 0;
+                bool ok = true;
+                try
+                {
+                    s = Stockfish.Available ? Stockfish.Evaluate(snap, at, (List<Move>)null, 13) : Engine.Analyze(snap[at], null, 3);
+                }
+                catch { ok = false; }
+                if (!snap[at].WhiteToMove) s = -s;
+                try
+                {
+                    BeginInvoke((Action)delegate
+                    {
+                        evalRunning = false;
+                        if (ok && gen == evalGen) evalCache[snap[at]] = s;
+                        view.Invalidate();
+                        RequestEval();   // the shown position may have changed meanwhile
+                    });
+                }
+                catch { }
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+
+        // Draws the bar left of the board: white part = White's share, with the score at the leader's end
+        void DrawEvalBar(Graphics g, int sz, int ox, int oy)
+        {
+            int bw = Math.Max(22, Math.Min(view.ClientSize.Width, view.ClientSize.Height) / 24);
+            Rectangle r = new Rectangle(ox - bw - 10, oy, bw, sz * 8);
+            GameResult res = ResultAt(viewIdx);
+            Position p = history[viewIdx];
+            double white;   // 0..1 share of White
+            string label;
+            bool known = true;
+            int s;
+            if (res == GameResult.Checkmate) { white = p.WhiteToMove ? 0 : 1; label = p.WhiteToMove ? "0-1" : "1-0"; }
+            else if (res != GameResult.Ongoing) { white = 0.5; label = "½"; }
+            else if (evalCache.TryGetValue(p, out s))
+            {
+                if (Math.Abs(s) > 9000)
+                {
+                    white = s > 0 ? 1 : 0;
+                    label = "M" + (10000 - Math.Abs(s));
+                }
+                else
+                {
+                    white = 1 / (1 + Math.Exp(-s / 250.0));
+                    white = Math.Max(0.04, Math.Min(0.96, white));
+                    double pawns = Math.Abs(s) / 100.0;
+                    label = pawns >= 10 ? ((int)pawns).ToString() : pawns.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+                    if (s != 0) label = (s > 0 ? "+" : "−") + label;
+                }
+            }
+            else { white = 0.5; label = "…"; known = false; }
+
+            int wh = (int)Math.Round(r.Height * white);
+            Rectangle top = new Rectangle(r.X, r.Y, r.Width, r.Height - wh);      // Black's side unless flipped
+            Rectangle bottom = new Rectangle(r.X, r.Bottom - wh, r.Width, wh);
+            if (flipped) { top = new Rectangle(r.X, r.Y, r.Width, wh); bottom = new Rectangle(r.X, r.Y + wh, r.Width, r.Height - wh); }
+            Color whiteC = Color.FromArgb(240, 240, 236), blackC = Color.FromArgb(52, 52, 56);
+            using (Brush wb = new SolidBrush(whiteC))
+            using (Brush bb = new SolidBrush(blackC))
+            {
+                g.FillRectangle(flipped ? wb : bb, top);
+                g.FillRectangle(flipped ? bb : wb, bottom);
+            }
+            using (Pen frame = new Pen(Color.FromArgb(110, 128, 128, 128))) g.DrawRectangle(frame, r);
+
+            // Score at the end of the side that is better (White's end when equal or unknown)
+            bool whiteLeads = white >= 0.5;
+            bool atBottom = whiteLeads != flipped;
+            using (Font f = new Font("Segoe UI", Math.Max(7f, bw * 0.36f), FontStyle.Bold, GraphicsUnit.Pixel))
+            using (StringFormat sf = new StringFormat())
+            using (Brush tb = new SolidBrush(known && !whiteLeads ? whiteC : blackC))
+            {
+                sf.Alignment = StringAlignment.Center;
+                float th = f.GetHeight(g);
+                float y = atBottom ? r.Bottom - th - 3 : r.Y + 3;
+                g.DrawString(label, f, tb, new RectangleF(r.X - 6, y, r.Width + 12, th), sf);
+            }
         }
 
         // Square -> screen row/column (takes a flipped board into account)
@@ -1291,12 +1773,12 @@ namespace Chess
             Position p = Cur;
             int balance = Rules.MaterialBalance(p);
             int rowH = caps.ClientSize.Height / 2;
-            string wName = "White", bName = "Black";
+            string wName = L.T("White"), bName = L.T("Black");
             if (IsCpu)
             {
-                string cpu = mode == GameMode.Trainer ? " (Trainer)" : " (CPU)";
-                wName += humanWhite ? " (You)" : cpu;
-                bName += humanWhite ? cpu : " (You)";
+                string cpu = " (" + L.T(mode == GameMode.Trainer ? "Trainer" : "CPU") + ")";
+                wName += humanWhite ? " (" + L.T("You") + ")" : cpu;
+                bName += humanWhite ? cpu : " (" + L.T("You") + ")";
             }
             DrawCaptureRow(g, wName, bName, p.CapturedByWhite, false, balance > 0 ? balance : 0, 0, rowH);
             DrawCaptureRow(g, bName, wName, p.CapturedByBlack, true, balance < 0 ? -balance : 0, rowH, rowH);
@@ -1358,7 +1840,7 @@ namespace Chess
                 using (Brush b = new SolidBrush(Pal.TextFaint))
                 {
                     SizeF s = g.MeasureString("nothing captured yet", f);
-                    g.DrawString("nothing captured yet", f, b, x, y + (h - s.Height) / 2);
+                    g.DrawString(L.T("nothing captured yet"), f, b, x, y + (h - s.Height) / 2);
                     x += s.Width;
                 }
             }
@@ -1393,6 +1875,7 @@ namespace Chess
             int sz, ox, oy;
             Geometry(out sz, out ox, out oy);
             Position p = Cur;
+            if (EvalBarOn) DrawEvalBar(g, sz, ox, oy);
 
             int checkSq = Rules.InCheck(p) ? Rules.KingSquare(p, p.WhiteToMove) : -1;
 
@@ -1407,7 +1890,7 @@ namespace Chess
                     ToScreen(sq, out sr, out sc);
                     Rectangle rc = new Rectangle(ox + sc * sz, oy + sr * sz, sz, sz);
                     bool light = (r + c) % 2 == 0;
-                    Theme.FillSquare(g, rc, light);
+                    CustomArt.FillBoardSquare(g, rc, light, sr, sc);
                     if (Theme.HighlightLastMove && sq == p.LastTo) g.FillRectangle(lastMove, rc); // only where the piece now stands
                     if (sq == selected) g.FillRectangle(selBrush, rc);
                     if (sq == checkSq)
@@ -1460,6 +1943,7 @@ namespace Chess
                     }
                 }
 
+                DrawHint(g, sz, ox, oy);
                 if (p.Brilliant && p.LastTo >= 0) DrawBrilliantBadge(g, p.LastTo, sz, ox, oy);
 
                 if (dragging && dragMoved && selected >= 0)

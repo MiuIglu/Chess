@@ -23,6 +23,19 @@ namespace Chess
         public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons,
                                         MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
         {
+            bool unused;
+            return Show(owner, text, caption, buttons, icon, defaultButton, null, out unused);
+        }
+
+        // Info box with a check box underneath (e.g. "Don't show this again")
+        public static void ShowWithCheck(IWin32Window owner, string text, string caption, string checkText, out bool isChecked)
+        {
+            Show(owner, text, caption, MessageBoxButtons.OK, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1, checkText, out isChecked);
+        }
+
+        static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons,
+                                 MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, string checkText, out bool isChecked)
+        {
             List<KeyValuePair<string, DialogResult>> list = new List<KeyValuePair<string, DialogResult>>();
             switch (buttons)
             {
@@ -45,6 +58,9 @@ namespace Chess
             }
             int def = defaultButton == MessageBoxDefaultButton.Button2 ? 1 : defaultButton == MessageBoxDefaultButton.Button3 ? 2 : 0;
             def = Math.Min(def, list.Count - 1);
+            text = L.T(text); caption = L.T(caption);
+            if (checkText != null) checkText = L.T(checkText);
+            for (int i = 0; i < list.Count; i++) list[i] = new KeyValuePair<string, DialogResult>(L.T(list[i].Key), list[i].Value);
 
             using (Form f = new Form())
             using (Font font = new Font("Segoe UI", 11f))
@@ -61,7 +77,7 @@ namespace Chess
                 int textW = W - Pad * 3 - IconSize;
                 Size ts = TextRenderer.MeasureText(text, font, new Size(textW, 2000), TextFormatFlags.WordBreak);
                 int textH = Math.Max(IconSize, ts.Height + 6);
-                int btnY = Pad + textH + 20;
+                int btnY = Pad + textH + 20 + (checkText != null ? 36 : 0);
                 f.ClientSize = new Size(W, btnY + 46 + Pad);
 
                 Color iconColor = icon == MessageBoxIcon.Warning ? Color.FromArgb(232, 160, 40)
@@ -92,6 +108,18 @@ namespace Chess
                 l.ForeColor = Pal.Text;
                 f.Controls.Add(l);
 
+                CheckBox chk = null;
+                if (checkText != null)
+                {
+                    chk = new CheckBox();
+                    chk.Text = checkText;
+                    chk.Bounds = new Rectangle(Pad * 2 + IconSize, Pad + textH + 12, textW, 28);
+                    chk.ForeColor = Pal.TextDim;
+                    chk.Font = new Font("Segoe UI", 10f);
+                    chk.Cursor = Cursors.Hand;
+                    f.Controls.Add(chk);
+                }
+
                 int bw = 120, gap = 10;
                 int x = W - Pad - list.Count * bw - (list.Count - 1) * gap;
                 for (int i = 0; i < list.Count; i++)
@@ -110,6 +138,7 @@ namespace Chess
                 DialogResult closed = list.Exists(delegate(KeyValuePair<string, DialogResult> k) { return k.Value == DialogResult.Cancel; })
                     ? DialogResult.Cancel : list[list.Count - 1].Value;
                 DialogResult r = owner != null ? f.ShowDialog(owner) : f.ShowDialog();
+                isChecked = chk != null && chk.Checked;
                 return r == DialogResult.None ? closed : (r == DialogResult.Cancel && !list.Exists(delegate(KeyValuePair<string, DialogResult> k) { return k.Value == DialogResult.Cancel; }) ? closed : r);
             }
         }

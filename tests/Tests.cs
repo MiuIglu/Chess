@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace Chess
@@ -33,6 +33,63 @@ namespace Chess
             string kiwi = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -";
             string pos3 = "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -";
             string pos4 = "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq -";
+            PlayerStats ps = new PlayerStats();
+            ps.Brilliant = 3; ps.MiddleWins = 2; ps.EndWins = 1;
+            ps.TrainerWins = 6; ps.TrainerLosses = 7; ps.WhiteGames = 9; ps.BlackGames = 2;
+            ps.CpuWins[1200] = 4; ps.CpuLosses[1200] = 2; ps.CpuLosses[2000] = 5;
+            PlayerStats back = PlayerStats.Parse(ps.Serialize().Split('\n'));
+            Ok("Stats save/load", back.Brilliant == 3 && back.MiddleWins == 2 && back.EndWins == 1 &&
+               back.WinsAt(1200) == 4 && back.LossesAt(1200) == 2 && back.LossesAt(2000) == 5 &&
+               back.WinsAt(2000) == 0 && back.TotalCpuWins == 4 && back.TotalCpuLosses == 7 &&
+               back.TrainerWins == 6 && back.TrainerLosses == 7 && back.FavoriteColor == "White");
+            TrainerProfile tp = new TrainerProfile();
+            Random tr = new Random(1);
+            bool a1 = tp.TakeNextColor(tr), a2 = tp.TakeNextColor(tr);
+            tp.ColorChoice = 1;
+            Ok("Trainer color choice", a1 && !a2 && !tp.TakeNextColor(tr) && !tp.TakeNextColor(tr));
+
+            int openingCount = 0, badLines = 0;
+            foreach (Opening op in Openings.All)
+            {
+                openingCount++;
+                foreach (string line in op.Lines)
+                {
+                    Position bp = Position.Start();
+                    foreach (string san in Opening.LineMoves(line).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        Move bm;
+                        if (!Openings.TryParseSan(bp, san, out bm))
+                        {
+                            badLines++;
+                            Console.WriteLine("        bad move '" + san + "' in " + op.Name + " – " + line);
+                            break;
+                        }
+                        bp = Rules.Apply(bp, bm);
+                    }
+                }
+            }
+            Ok("Opening book: " + openingCount + " openings, all lines legal", openingCount >= 50 && badLines == 0);
+            Move bookMv; string bookVar;
+            Opening caro = Openings.Black[0];
+            Position afterE4 = Rules.Apply(Position.Start(), new Move(52, 36, 0));
+            Ok("Opening book move (Caro-Kann answers e4 with c6)",
+               caro.BookMove(afterE4, new Random(1), out bookMv, out bookVar) && bookMv.From == 10 && bookMv.To == 18 &&
+               !caro.BookMove(Position.Start(), new Random(1), out bookMv, out bookVar));
+
+            // Caro-Kann after 1.e4 c6 2.Nf3 (not in the book): ...d5 should be a plan move
+            Position nf3 = Position.Start();
+            foreach (string san in new[] { "e4", "c6", "Nf3" }) { Move pm; Openings.TryParseSan(nf3, san, out pm); nf3 = Rules.Apply(nf3, pm); }
+            List<Move> caroPlan = caro.PlanMoves(nf3);
+            Ok("Opening plan move (Caro-Kann ...d5 after 2.Nf3)", !caro.BookMove(nf3, new Random(1), out bookMv, out bookVar) &&
+               caroPlan.Count > 0 && caroPlan[0].From == 11 && caroPlan[0].To == 27);
+
+            Ok("Custom piece file names", CustomArt.PieceFromName(@"C:\x\wK.png") == Rules.K && CustomArt.PieceFromName("bp.png") == -Rules.P &&
+               CustomArt.PieceFromName("White_Knight.png") == Rules.N && CustomArt.PieceFromName("black-queen.PNG") == -Rules.Q &&
+               CustomArt.PieceFromName("board.png") == 0);
+
+            Ok("Computer win bonus (+40 per full 400 Elo)", MainForm.ComputerWinBonus(2000, 1200) == 80 && MainForm.ComputerWinBonus(1599, 1200) == 0 &&
+               MainForm.ComputerWinBonus(1600, 1200) == 40 && MainForm.ComputerWinBonus(800, 1200) == 0);
+
             Perft("Start position", start, 1, 20);
             Perft("Start position", start, 2, 400);
             Perft("Start position", start, 3, 8902);
@@ -215,6 +272,77 @@ namespace Chess
             Ok("Save / load / replay", lg.Name == sg.Name && lg.Opponent == sg.Opponent && lg.BlackAtBottom &&
                                        lg.Moves.Count == 2 && rp.Count == 3 && rp[2].B[28] == -1);
             System.IO.File.Delete(sg.FilePath);
+
+            // ===== Learn Chess exercises =====
+            Func<string, GameResult, bool> hasMove = delegate(string fen, GameResult want)
+            {
+                Position lp = Position.FromFen(fen);
+                foreach (Move m in Rules.LegalMoves(lp)) if (Rules.Result(Rules.Apply(lp, m)) == want) return true;
+                return false;
+            };
+            bool poolsOk = true;
+            foreach (string f in LearnPuzzles.MateFens)
+                if (!hasMove(f, GameResult.Checkmate) || (f.Split(' ')[2] == "-" && !hasMove(LearnPuzzles.MirrorFen(f), GameResult.Checkmate))) { poolsOk = false; Console.WriteLine("  bad mate puzzle " + f); }
+            foreach (string f in LearnPuzzles.StaleFens)
+                if (!hasMove(f, GameResult.Stalemate) || !hasMove(LearnPuzzles.MirrorFen(f), GameResult.Stalemate)) { poolsOk = false; Console.WriteLine("  bad stalemate puzzle " + f); }
+            Ok("Learn: mate and stalemate puzzles are solvable", poolsOk);
+            Random lr = new Random(7);
+            bool capOk = true;
+            foreach (sbyte t in new sbyte[] { Rules.K, Rules.Q, Rules.R, Rules.B, Rules.N, Rules.P })
+                for (int i = 0; i < 20; i++)
+                {
+                    Position cp = LearnPuzzles.CapturePuzzle(t, lr);
+                    int from = Array.IndexOf(cp.B, t);
+                    int blacks = 0;
+                    foreach (sbyte v in cp.B) if (v < 0) blacks++;
+                    if (from < 0 || blacks < 3 || !LearnPuzzles.CanClear(cp.B, from)) capOk = false;
+                }
+            Ok("Learn: capture-all exercises are solvable", capOk);
+            bool genOk = true;
+            for (int i = 0; i < 15; i++)
+            {
+                Position before;
+                Position ep = LearnPuzzles.EnPassantPuzzle(lr, out before);
+                bool epMove = false;
+                foreach (Move m in Rules.LegalMoves(ep)) if (m.To == ep.Ep && Math.Abs((int)ep.B[m.From]) == Rules.P) epMove = true;
+                int castles = 0;
+                Position cs = LearnPuzzles.CastlePuzzle(lr);
+                foreach (Move m in Rules.LegalMoves(cs)) if (m.From == 60 && Math.Abs(m.To - m.From) == 2) castles++;
+                int target;
+                Position fk = LearnPuzzles.ForkPuzzle(lr, out target);
+                bool fork = false;
+                foreach (Move m in Rules.LegalMoves(fk))
+                    if (fk.B[m.From] == Rules.N && LearnPuzzles.KnightHits(m.To, target) && Rules.InCheck(Rules.Apply(fk, m))) fork = true;
+                Position pp = LearnPuzzles.PerpetualPuzzle(lr);
+                if (!epMove || castles != 1 || !fork || Rules.MaterialBalance(pp) >= 0) genOk = false;
+            }
+            Ok("Learn: en passant / castling / fork / perpetual exercises", genOk);
+
+            // ===== Languages =====
+            bool tableOk = true; int rows = 0;
+            HashSet<string> keys = new HashSet<string>();
+            foreach (string line in L.TableLines())
+            {
+                if (line.Length == 0 || line[0] == '#') continue;
+                rows++;
+                string[] cols = line.Split('¦');
+                if (cols.Length != L.Codes.Length) { tableOk = false; Console.WriteLine("  wrong column count: " + line.Substring(0, Math.Min(60, line.Length))); continue; }
+                if (!keys.Add(cols[0])) Console.WriteLine("  (duplicate key: " + cols[0] + ")");
+                int ph = System.Text.RegularExpressions.Regex.Matches(cols[0], @"\{\d\}").Count;
+                int dg = System.Text.RegularExpressions.Regex.Matches(cols[0], @"(?<!\{)\d+(?!\})").Count;
+                foreach (string c in cols)
+                    if (c.Length == 0 || System.Text.RegularExpressions.Regex.Matches(c, @"\{\d\}").Count != ph ||
+                        System.Text.RegularExpressions.Regex.Matches(c, @"(?<!\{)\d+(?!\})").Count != dg)
+                    { tableOk = false; Console.WriteLine("  placeholder/number mismatch: " + cols[0].Substring(0, Math.Min(60, cols[0].Length))); break; }
+            }
+            Ok("Languages: translation table (" + rows + " texts, 7 languages)", tableOk && rows > 300);
+            L.Use("de");
+            bool deOk = L.T("New Game") == "Neues Spiel" && L.T("Personal Trainer\n1234 Elo") == "Persönlicher Trainer\n1234 Elo" &&
+                        L.F("Move {0} of {1}", 3, 9) == "Zug 3 von 9" && L.T("unknown text 42") == "unknown text 42";
+            L.Use("ru");
+            bool ruOk = L.T("Checkmate") == "Мат";
+            L.Use("en");
+            Ok("Languages: lookup with numbers and format strings", deOk && ruOk && L.T("New Game") == "New Game");
 
             Console.WriteLine(fails == 0 ? "All tests passed." : fails + " test(s) failed.");
             return fails;

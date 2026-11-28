@@ -29,6 +29,8 @@ A small, offline chess game for Windows. Play against a friend on the same compu
 - Draws by **stalemate, threefold repetition, the 50-move rule and insufficient material**
 - **Design**: click the brush button (top left) to choose from **12 boards** (incl. wood and marble) and **13 piece sets** (incl. **3D Real** – pieces ray-traced in real 3D, seen slightly from above, with light and shine –, 3D, 3D Glossy, 3D Gold & Silver, Blue & Red, Wood, Glass, Neon – and **Invisible**, for playing blindfold). Everything is drawn by the program itself â€“ no image files.
 - **Dark and light mode**: one button in the settings switches the whole app between a black and a white look
+- **Color themes**: 10 ready-made palettes (Classic Dark, Classic Light, Blue, Forest, Graphite, Sunshine, Ocean, Rose, Sunset, Mint) – one click in Settings → Colors → Color theme
+- **Your own colors**: in Settings → Colors pick any background color and a color for each group of buttons from a large palette (text adapts automatically)
 - **Settings** (gear button): sound when a king is in check, sound when a piece is captured, and highlighting the square the last move went to – each can be switched off. Sounds are synthesized by the program, no sound files.
 - **Brilliant moves (!!)**: when you play a real sacrifice that Stockfish confirms is the best move (and you weren't already winning anyway), the move gets a "!!" badge on the board, in every mode and in saved games
 - **Captured pieces** for each side, plus the material lead (+1, +2, â€¦) using the standard piece values (Q 9, R 5, B/N 3, P 1)

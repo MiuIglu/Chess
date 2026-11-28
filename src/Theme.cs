@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -8,18 +8,19 @@ using System.Text;
 
 namespace Chess
 {
-    public enum BoardTexture { None, Wood, Marble }
+    public enum BoardTexture { None, Wood, Marble, Image }
 
     public class BoardTheme
     {
         public string Name;
         public Color Light, Dark;
         public BoardTexture Texture;
+        public Bitmap Image;   // custom board picture (whole 8x8 board), for BoardTexture.Image
         public BoardTheme(string name, Color light, Color dark, BoardTexture tex)
         { Name = name; Light = light; Dark = dark; Texture = tex; }
     }
 
-    public enum PieceLook { Classic, Flat, Shaded3D, Metal, Glass, Neon, Bold, Glossy, Real3D, Invisible }
+    public enum PieceLook { Classic, Flat, Shaded3D, Metal, Glass, Neon, Bold, Glossy, Real3D, Invisible, Custom }
 
     public class PieceSet
     {
@@ -27,6 +28,7 @@ namespace Chess
         public PieceLook Look;
         public Color White1, White2, WhiteLine; // fill (light part, dark part) and line color of the white pieces
         public Color Black1, Black2, BlackLine;
+        public Dictionary<sbyte, Bitmap> Images;   // custom piece pictures, for PieceLook.Custom
         public PieceSet(string name, PieceLook look, Color w1, Color w2, Color wl, Color b1, Color b2, Color bl)
         { Name = name; Look = look; White1 = w1; White2 = w2; WhiteLine = wl; Black1 = b1; Black2 = b2; BlackLine = bl; }
     }
@@ -37,7 +39,7 @@ namespace Chess
     {
         static Color C(int r, int g, int b) { return Color.FromArgb(r, g, b); }
 
-        public static readonly BoardTheme[] Boards =
+        public static readonly BoardTheme[] BaseBoards =
         {
             new BoardTheme("Brown",  C(240, 217, 181), C(181, 136, 99),  BoardTexture.None),
             new BoardTheme("Green",  C(238, 238, 210), C(118, 150, 86),  BoardTexture.None),
@@ -51,9 +53,10 @@ namespace Chess
             new BoardTheme("Marble", C(232, 232, 228), C(112, 118, 124), BoardTexture.Marble),
             new BoardTheme("Night",  C(108, 114, 126), C(58, 62, 72),    BoardTexture.None),
             new BoardTheme("Sand",   C(250, 240, 210), C(214, 178, 110), BoardTexture.None),
+
         };
 
-        public static readonly PieceSet[] Pieces =
+        public static readonly PieceSet[] BasePieces =
         {
             new PieceSet("Classic", PieceLook.Classic, Color.White, Color.White, C(25, 25, 25), C(25, 25, 25), C(25, 25, 25), C(200, 200, 200)),
             new PieceSet("3D", PieceLook.Shaded3D, C(255, 250, 238), C(196, 182, 156), C(70, 58, 44), C(92, 88, 86), C(18, 16, 16), C(170, 165, 160)),
@@ -68,14 +71,24 @@ namespace Chess
             new PieceSet("3D Glossy", PieceLook.Glossy, C(255, 222, 130), C(190, 122, 34), C(110, 66, 10), C(212, 124, 66), C(86, 36, 12), C(50, 20, 6)),
             new PieceSet("3D Real", PieceLook.Real3D, C(236, 178, 66), C(236, 178, 66), C(0, 0, 0), C(140, 78, 34), C(140, 78, 34), C(0, 0, 0)),
             new PieceSet("Invisible", PieceLook.Invisible, Color.White, Color.White, Color.White, Color.Black, Color.Black, Color.Black),
+
         };
+
+        // Built-in designs followed by your uploaded ones (see CustomArt)
+        public static BoardTheme[] Boards = BaseBoards;
+        public static PieceSet[] Pieces = BasePieces;
 
         public static int BoardIndex, PieceIndex;
 
         // General settings (gear button)
-        public static bool SoundCheck = true, SoundCapture = true, HighlightLastMove = true;
-        public static BoardTheme Board { get { return Boards[BoardIndex]; } }
-        public static PieceSet Set { get { return Pieces[PieceIndex]; } }
+        public static bool SoundCheck = true, SoundCapture = true, HighlightLastMove = true, ShowInvisibleInfo = true;
+        // Evaluation bar, switched on or off separately for each mode
+        public static readonly string[] EvalModes = { "Friend", "Computer", "Openings", "Trainer", "Middlegame", "Endgame" };
+        static readonly HashSet<string> evalBarOn = new HashSet<string>();
+        public static bool EvalBar(string mode) { return mode != null && evalBarOn.Contains(mode); }
+        public static void SetEvalBar(string mode, bool on) { if (on) evalBarOn.Add(mode); else evalBarOn.Remove(mode); }
+        public static BoardTheme Board { get { BoardTheme b = Boards[BoardIndex]; return b.Texture == BoardTexture.Image && b.Image == null ? Boards[0] : b; } }
+        public static PieceSet Set { get { PieceSet s = Pieces[PieceIndex]; return s.Look == PieceLook.Custom && s.Images == null ? Pieces[0] : s; } }
 
         // ---------- Saving the choice (%APPDATA%\Chess\settings.txt) ----------
 
@@ -91,6 +104,7 @@ namespace Chess
 
         public static void Load()
         {
+            CustomArt.Load();
             try
             {
                 if (!File.Exists(FilePath)) return;
@@ -105,6 +119,14 @@ namespace Chess
                     if (k == "SoundCapture") SoundCapture = v != "off";
                     if (k == "HighlightLastMove") HighlightLastMove = v != "off";
                     if (k == "Mode") Pal.Dark = v != "light";
+                    if (k == "InvisibleInfo") ShowInvisibleInfo = v != "off";
+                    if (k.StartsWith("EvalBar ")) SetEvalBar(k.Substring(8), v == "on");
+                    if (k == "BackgroundColor") Pal.CustomBackground = Pal.FromText(v);
+                    if (k == "ColorGreen") Pal.CustomGreen = Pal.FromText(v);
+                    if (k == "ColorBlue") Pal.CustomBlue = Pal.FromText(v);
+                    if (k == "ColorPurple") Pal.CustomPurple = Pal.FromText(v);
+                    if (k == "ColorBrown") Pal.CustomBrown = Pal.FromText(v);
+                    if (k == "ColorGray") Pal.CustomGray = Pal.FromText(v);
                 }
             }
             catch { }
@@ -112,13 +134,13 @@ namespace Chess
         }
 
         static int Find(BoardTheme[] list, string name, int def)
-        {
+        { if (name == "Custom") name = "Custom 1"; // first version had a single upload
             for (int i = 0; i < list.Length; i++) if (list[i].Name == name) return i;
             return def;
         }
 
         static int Find(PieceSet[] list, string name, int def)
-        {
+        { if (name == "Custom") name = "Custom 1"; // first version had a single upload
             for (int i = 0; i < list.Length; i++) if (list[i].Name == name) return i;
             return def;
         }
@@ -127,12 +149,21 @@ namespace Chess
         {
             try
             {
-                File.WriteAllText(FilePath,
+                StringBuilder evalBars = new StringBuilder();
+                foreach (string m in EvalModes) evalBars.Append("EvalBar " + m + ": " + (EvalBar(m) ? "on" : "off") + "\r\n");
+                File.WriteAllText(FilePath, evalBars.ToString() +
                     "Board: " + Board.Name + "\r\nPieces: " + Set.Name +
                     "\r\nSoundCheck: " + (SoundCheck ? "on" : "off") +
                     "\r\nSoundCapture: " + (SoundCapture ? "on" : "off") +
                     "\r\nHighlightLastMove: " + (HighlightLastMove ? "on" : "off") +
-                    "\r\nMode: " + (Pal.Dark ? "dark" : "light") + "\r\n", Encoding.UTF8);
+                    "\r\nMode: " + (Pal.Dark ? "dark" : "light") +
+                    "\r\nInvisibleInfo: " + (ShowInvisibleInfo ? "on" : "off") +
+                    "\r\nBackgroundColor: " + Pal.ToText(Pal.CustomBackground) +
+                    "\r\nColorGreen: " + Pal.ToText(Pal.CustomGreen) +
+                    "\r\nColorBlue: " + Pal.ToText(Pal.CustomBlue) +
+                    "\r\nColorPurple: " + Pal.ToText(Pal.CustomPurple) +
+                    "\r\nColorBrown: " + Pal.ToText(Pal.CustomBrown) +
+                    "\r\nColorGray: " + Pal.ToText(Pal.CustomGray) + "\r\n", Encoding.UTF8);
             }
             catch { }
         }
@@ -148,6 +179,15 @@ namespace Chess
 
         public static void FillSquare(Graphics g, RectangleF r, bool light, BoardTheme t)
         {
+            if (t.Texture == BoardTexture.Image)
+            {
+                if (t.Image == null) { using (Brush b = new SolidBrush(light ? t.Light : t.Dark)) g.FillRectangle(b, r); return; }
+                // light square = a8 (top-left), dark square = b8 of the uploaded board
+                int cw = t.Image.Width / 8, ch = t.Image.Height / 8;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(t.Image, r, new RectangleF(light ? 0 : cw, 0, cw, ch), GraphicsUnit.Pixel);
+                return;
+            }
             if (t.Texture == BoardTexture.None)
             {
                 using (Brush b = new SolidBrush(light ? t.Light : t.Dark)) g.FillRectangle(b, r);
@@ -235,6 +275,7 @@ namespace Chess
         public static void DrawStyledPiece(Graphics g, sbyte v, RectangleF rect, PieceSet s)
         {
             if (v == 0 || s.Look == PieceLook.Invisible) return; // invisible pieces: nothing on the board
+            if (s.Look == PieceLook.Custom) { CustomArt.DrawPiece(g, v, rect, s); return; }
             if (s.Look == PieceLook.Real3D) { Render3D.Draw(g, v, rect, s.White1, s.Black1); return; }
             if (s.Look == PieceLook.Classic)
             {

@@ -18,6 +18,20 @@ namespace Chess
         public int Games;
         public int Wins, Draws, Losses;
         public bool NextGameWhite = true;
+        // Your color against the trainer: 0 = White, 1 = Black, 2 = random, 3 = alternate
+        public int ColorChoice = 3;
+        static readonly string[] ColorKeys = { "white", "black", "random", "alternate" };
+
+        // Picks your color for the next game (and remembers whose turn it is when alternating)
+        public bool TakeNextColor(Random rnd)
+        {
+            if (ColorChoice == 0) return true;
+            if (ColorChoice == 1) return false;
+            if (ColorChoice == 2) return rnd.Next(2) == 0;
+            bool white = NextGameWhite;
+            NextGameWhite = !white;
+            return white;
+        }
         public bool ShowIntro = true;
         public bool ShowMiddleIntro = true, ShowEndIntro = true;
 
@@ -44,6 +58,7 @@ namespace Chess
                     string k = kv[0].Trim(), v = kv[1].Trim();
                     int n;
                     if (k == "NextColor") t.NextGameWhite = v != "black";
+                    else if (k == "Color") { int c = Array.IndexOf(ColorKeys, v); if (c >= 0) t.ColorChoice = c; }
                     else if (k == "ShowIntro") t.ShowIntro = v != "no";
                     else if (k == "ShowMiddlegameIntro") t.ShowMiddleIntro = v != "no";
                     else if (k == "ShowEndgameIntro") t.ShowEndIntro = v != "no";
@@ -72,6 +87,7 @@ namespace Chess
                 sb.AppendLine("Draws: " + Draws);
                 sb.AppendLine("Losses: " + Losses);
                 sb.AppendLine("NextColor: " + (NextGameWhite ? "white" : "black"));
+                sb.AppendLine("Color: " + ColorKeys[ColorChoice]);
                 sb.AppendLine("ShowIntro: " + (ShowIntro ? "yes" : "no"));
                 sb.AppendLine("ShowMiddlegameIntro: " + (ShowMiddleIntro ? "yes" : "no"));
                 sb.AppendLine("ShowEndgameIntro: " + (ShowEndIntro ? "yes" : "no"));
