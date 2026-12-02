@@ -174,8 +174,8 @@ namespace Chess
                     "The trainer is an opponent that adapts to the way you play.\n\n" +
                     "•  It starts at 800 Elo.\n" +
                     "•  After each of your moves, Stockfish checks how good it was:\n" +
-                    "     Excellent +12   ·   Good +6   ·   Inaccuracy −3\n" +
-                    "     Mistake −10   ·   Blunder −20\n" +
+                    "     Excellent +6   ·   Good +3   ·   Inaccuracy −1\n" +
+                    "     Mistake −5   ·   Blunder −10\n" +
                     "•  Win a game: +40   ·   Lose: −40   ·   Draw: +5\n" +
                     "•  Its rating is saved, so it keeps adapting game after game.\n" +
                     "•  Choose your color below. No take-backs!\n\n" +
@@ -228,14 +228,14 @@ namespace Chess
                       "•  You start in a random middlegame position – the opening is over, " +
                       "and maybe some pieces have already been traded.\n" +
                       "•  Every position is new: none is ever given to you twice.\n" +
-                      "•  Your opponent is your Personal Trainer, and it keeps adapting to you.\n" +
+                      "•  Your opponent is your Personal Trainer at its current Elo. This training doesn't change your rating.\n" +
                       "•  When only a few pieces are left (for example just rooks, or a knight each), " +
                       "you can choose to finish the training or play on until the end."
                     : "Practise the most important phase for winning games: the endgame.\n\n" +
                       "•  You start in a random endgame with little material – for example " +
                       "rook vs rook, knight vs bishop or two rooks each, plus some pawns.\n" +
                       "•  Positions are roughly balanced, and none is ever given to you twice.\n" +
-                      "•  Your opponent is your Personal Trainer, and it keeps adapting to you.\n" +
+                      "•  Your opponent is your Personal Trainer at its current Elo. This training doesn't change your rating.\n" +
                       "•  Play until checkmate or a draw (stalemate, repetition, 50-move rule).";
                 Label text = MakeLabel(body, 24, 66, 472, 250, 11f, FontStyle.Regular);
                 text.ForeColor = Pal.TextSoft;

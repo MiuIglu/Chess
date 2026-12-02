@@ -103,11 +103,11 @@ namespace Chess
         // How the trainer's Elo changes after one of your moves, given its centipawn loss
         public static int DeltaForMove(int loss)
         {
-            if (loss <= 20) return 12;    // excellent / best move
-            if (loss <= 50) return 6;     // good
-            if (loss <= 100) return -3;   // inaccuracy
-            if (loss <= 250) return -10;  // mistake
-            return -20;                   // blunder
+            if (loss <= 20) return 6;     // excellent / best move
+            if (loss <= 50) return 3;     // good
+            if (loss <= 100) return -1;   // inaccuracy
+            if (loss <= 250) return -5;   // mistake
+            return -10;                   // blunder
         }
 
         public static string QualityName(int loss)

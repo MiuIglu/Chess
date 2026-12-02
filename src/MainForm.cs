@@ -1244,6 +1244,7 @@ namespace Chess
             bool openingPhase = op != null && !fromBook && at < OpeningPhasePlies;
             // Trainer: judge the move you just played before answering it
             bool judge = mode == GameMode.Trainer && at > 0 && snap[at - 1].WhiteToMove == humanWhite;
+            bool practice = PracticeTraining;   // middlegame / endgame training: no Elo changes
             RefreshUI(false);
 
             Thread t = new Thread(delegate()
@@ -1255,7 +1256,7 @@ namespace Chess
                 {
                     try { loss = TrainerProfile.MoveLoss(snap, at - 1); }
                     catch { loss = -1; }
-                    if (loss >= 0) e = TrainerProfile.Clamp(e + TrainerProfile.DeltaForMove(loss));
+                    if (loss >= 0 && !practice) e = TrainerProfile.Clamp(e + TrainerProfile.DeltaForMove(loss));
                 }
                 Move m;
                 try
@@ -1286,7 +1287,9 @@ namespace Chess
         {
             if (gen != searchGen || at != idx || !IsCpu || trainingFinished) return;
             thinking = false;
-            if (loss >= 0 && mode == GameMode.Trainer)
+            if (loss >= 0 && PracticeTraining)
+                SetFlash(L.T(TrainerProfile.QualityName(loss)), loss <= 50 ? Pal.AccentGreen : Pal.AccentOrange);
+            else if (loss >= 0 && mode == GameMode.Trainer)
             {
                 int delta = TrainerProfile.DeltaForMove(loss);
                 ChangeTrainerElo(delta);
@@ -1428,18 +1431,16 @@ string cpuWins = L.T("Checkmate! The " + CpuName + " wins.");
                     trainerScored = true;
                     int outcome = res == GameResult.Checkmate ? (p.WhiteToMove == humanWhite ? -1 : 1) : 0;
                     int before = trainer.Elo;
-                    trainer.Games++;
-                    if (outcome > 0) trainer.Wins++; else if (outcome < 0) trainer.Losses++; else trainer.Draws++;
                     string head = L.T(outcome > 0 ? "Checkmate! You win!" : outcome < 0 ? "Checkmate! The trainer wins." : ResultText(viewIdx) + ".");
                     if (PracticeTraining)
                     {
-                        // training only: the trainer adapted during the game, your rating stays the same
-                        SaveTrainer();
-                        boxMsg = head + "\n\n" + L.F("Trainer during this training: {0} → {1} Elo", keptElo, trainer.Elo) +
-                                 "\n" + L.F("Your rating stays at {0} Elo – only full games against the Personal Trainer change it.", keptElo);
+                        // middlegame / endgame training doesn't count: no Elo, no record
+                        boxMsg = head + "\n\n" + L.F("Your rating stays at {0} Elo – only full games against the Personal Trainer change it.", keptElo);
                     }
                     else
                     {
+                        trainer.Games++;
+                        if (outcome > 0) trainer.Wins++; else if (outcome < 0) trainer.Losses++; else trainer.Draws++;
                         ChangeTrainerElo(TrainerProfile.DeltaForResult(outcome), true);
                         int moves = before - keptElo, result = trainer.Elo - before;
                         eloBefore = keptElo; eloAfter = trainer.Elo;
