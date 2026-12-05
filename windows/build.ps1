@@ -13,8 +13,8 @@ $exe = Join-Path $root 'Chess.exe'
 $ico = Join-Path $root 'chess.ico'
 $common = @('/nologo', '/optimize+', '/codepage:65001', '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll')
 $files = @(Get-ChildItem $src -Filter *.cs | ForEach-Object { $_.FullName })
-# Translations (lang\*.txt) are embedded in the exe
-$common += @(Get-ChildItem (Join-Path $root 'lang') -Filter *.txt | ForEach-Object { "/resource:$($_.FullName),Chess.lang.$($_.Name)" })
+# Translations (..\lang\*.txt, shared with the Linux version) are embedded in the exe
+$common += @(Get-ChildItem (Join-Path (Split-Path $root -Parent) 'lang') -Filter *.txt | ForEach-Object { "/resource:$($_.FullName),Chess.lang.$($_.Name)" })
 
 if ($Test) {
     # The test runner lives in the project root so it finds engine\stockfish.exe

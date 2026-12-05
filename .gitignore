@@ -2,10 +2,16 @@
 *.exe
 *.pdb
 chess.ico
+linux/chess.png
 
-# Stockfish is downloaded with get-stockfish.ps1 and not stored in the repository
+# Stockfish is downloaded (Windows: get-stockfish.ps1) and not stored in the repository
 engine/
 
-# Release package
+# Release packages (windows/release, linux/release)
 release/
 *.zip
+*.tar.gz
+
+# Python
+__pycache__/
+.venv/

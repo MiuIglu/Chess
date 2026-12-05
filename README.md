@@ -1,6 +1,10 @@
 # Chess
 
-A small, offline chess game for Windows. Play against a friend on the same computer or against the computer, from 400 to 3200 Elo (with Stockfish). You can save your games and replay them move by move.
+A small, offline chess game for **Windows** and **Linux**. Play against a friend on the same computer or against the computer, from 400 to 3200 Elo (with Stockfish). You can save your games and replay them move by move.
+
+- `windows/` – the Windows app (C#, runs on Windows 10 and 11 without installing anything)
+- `linux/` – the Linux version (Python + PySide6), with the same screens, modes and look. It also runs on Windows and macOS.
+- `lang/` – the translations (7 languages), shared by both versions
 
 ![Game](docs/game.png)
 
@@ -11,49 +15,54 @@ A small, offline chess game for Windows. Play against a friend on the same compu
 - **Full chess rules**: castling, en passant, promotion (you pick the piece), check, checkmate, stalemate and draw by insufficient material
 - **Play a friend (1 vs 1)** on one computer
 - **Play the computer** with 15 strength levels from **400 to 3200 Elo**
-  - 400â€“1200: built-in engine (deliberately weakened)
-  - 1400â€“3000: [Stockfish](https://stockfishchess.org) limited to that Elo (`UCI_LimitStrength`)
+  - 400–1200: built-in engine (deliberately weakened)
+  - 1400–3000: [Stockfish](https://stockfishchess.org) limited to that Elo (`UCI_LimitStrength`)
   - 3200: Stockfish at full strength
   - Choose White, Black or a random color. If you play Black, the board is flipped.
+- **Openings**: practise 57 famous openings – the computer plays their real lines
 - **Personal Trainer**: an opponent that adapts to you
-  - Starts at 800 Elo. Every move you make is checked by Stockfish: good moves make the trainer stronger, mistakes and blunders make it weaker (in small steps, e.g. 812, 907, â€¦)
-  - Winning a game raises its rating by 40, losing lowers it by 40
-  - The rating and your record (wins / draws / losses) are saved, so it keeps adapting from game to game
-  - Colors alternate each game. There are no take-backs against the trainer.
-- **Middlegame and Endgame Training** unlock after your first finished game against the Personal Trainer
+  - Starts at 800 Elo. Every move you make is checked by Stockfish: excellent +6, good +3, inaccuracy −1, mistake −5, blunder −10
+  - Winning a game raises its rating by 40, losing lowers it by 40, a draw gives +5
+  - The rating is only saved when a game is finished. Your record (wins / draws / losses) is saved too, so it keeps adapting from game to game
+  - Choose your color: White, Black, random or alternating. There are no take-backs against the trainer.
+- **Middlegame and Endgame Training** unlock after your first finished game against the Personal Trainer (they don't change your rating)
 - **Middlegame Training**: start in a random middlegame against your Personal Trainer
-  - The position comes from an opening played by Stockfish, which picks randomly among its best moves for 16â€“28 half-moves, so the opening is over and some pieces may already be traded. Only roughly balanced positions are used.
+  - The position comes from an opening played by Stockfish, which picks randomly among its best moves for 16–28 half-moves, so the opening is over and some pieces may already be traded. Only roughly balanced positions are used.
   - Once only a few pieces are left (e.g. just rooks, or a knight each), you can finish the training (with a final evaluation) or play on to the end
 - **Endgame Training**: start in a random, roughly balanced endgame against your Personal Trainer, e.g. rook vs rook, knight vs bishop or two rooks each, plus pawns
-- Training positions **never repeat**: every position you were given is remembered in `%APPDATA%\Chess\training-positions.txt`
+- Training positions **never repeat**: every position you were given is remembered
 - Draws by **stalemate, threefold repetition, the 50-move rule and insufficient material**
-- **Design**: click the brush button (top left) to choose from **12 boards** (incl. wood and marble) and **13 piece sets** (incl. **3D Real** – pieces ray-traced in real 3D, seen slightly from above, with light and shine –, 3D, 3D Glossy, 3D Gold & Silver, Blue & Red, Wood, Glass, Neon – and **Invisible**, for playing blindfold). Everything is drawn by the program itself â€“ no image files.
+- **Learn Chess**: how every piece moves and the special rules, with exercises
+- **Design**: click the brush button (top left) to choose from **12 boards** (incl. wood and marble) and **13 piece sets** (incl. **3D Real** – pieces ray-traced in real 3D, seen slightly from above, with light and shine –, 3D, 3D Glossy, 3D Gold & Silver, Blue & Red, Wood, Glass, Neon – and **Invisible**, for playing blindfold). Everything is drawn by the program itself – no image files. You can also upload your own board and pieces.
 - **Dark and light mode**: one button in the settings switches the whole app between a black and a white look
 - **Color themes**: 10 ready-made palettes (Classic Dark, Classic Light, Blue, Forest, Graphite, Sunshine, Ocean, Rose, Sunset, Mint) – one click in Settings → Colors → Color theme
 - **Your own colors**: in Settings → Colors pick any background color and a color for each group of buttons from a large palette (text adapts automatically)
 - **Settings** (gear button): sound when a king is in check, sound when a piece is captured, and highlighting the square the last move went to – each can be switched off. Sounds are synthesized by the program, no sound files.
 - **Brilliant moves (!!)**: when you play a real sacrifice that Stockfish confirms is the best move (and you weren't already winning anyway), the move gets a "!!" badge on the board, in every mode and in saved games
-- **Captured pieces** for each side, plus the material lead (+1, +2, â€¦) using the standard piece values (Q 9, R 5, B/N 3, P 1)
+- **Captured pieces** for each side, plus the material lead (+1, +2, …) using the standard piece values (Q 9, R 5, B/N 3, P 1)
 - **Review** earlier moves without changing the game, or **Undo/Redo** moves
 - **Save games**, then open them from **Saved Games** and replay them move by move
 - Click-to-move or drag & drop, highlighted legal moves, last move and check
+- **7 languages**: English, Deutsch, Français, Español, Italiano, Türkçe, Русский
 
 | Start screen | Personal Trainer | Computer settings |
 |---|---|---|
 | ![Menu](docs/menu.png) | ![Personal Trainer](docs/trainer.png) | ![Computer settings](docs/computer-setup.png) |
 
-## Download and play
+## Windows
+
+### Download and play
 
 Download `Chess.zip` from the [Releases](../../releases) page, unzip it and start `Chess.exe`.
 It runs on Windows 10 and 11 without installing anything (it uses the .NET Framework that ships with Windows).
 
-## Build it yourself
+### Build it yourself
 
 You don't need Visual Studio. The C# compiler that comes with Windows is enough.
 
 ```powershell
 git clone https://github.com/MiuIglu/chess.git
-cd chess
+cd chess\windows
 .\get-stockfish.ps1    # optional: downloads Stockfish into .\engine (about 80 MB)
 .\build.ps1            # creates Chess.exe
 .\Chess.exe
@@ -73,38 +82,62 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 Without Stockfish the game still works. All levels then use the built-in engine.
 
+## Linux
+
+Download `Chess-linux.tar.gz` from the [Releases](../../releases) page (Stockfish included), then:
+
+```sh
+tar xzf Chess-linux.tar.gz
+cd Chess-linux
+sh install.sh      # optional: adds Chess with its icon to your application menu
+sh run.sh
+```
+
+`run.sh` installs PySide6 (and the optional numpy) on the first start. From the source code:
+`cd chess/linux` and `sh run.sh`. Build the release yourself with `python3 build_release.py --test`.
+More in [linux/README.md](linux/README.md).
+
 ## Keyboard shortcuts
 
 | Key | Action |
 |---|---|
-| â† / â†’ | Review the previous / next move |
+| ← / → | Review the previous / next move |
 | Home / End (or Esc) | Go to the start / back to the current position |
 | Ctrl+Z / Ctrl+Y | Undo / redo a move |
 | Ctrl+S | Save the game |
+| F11 | Fullscreen on / off |
 
 ## Where are games saved?
 
-Saved games are stored as small text files in `%APPDATA%\Chess\Games`. The Personal Trainer's rating is stored in `%APPDATA%\Chess\trainer.txt`. Delete that file to reset the trainer to 800 Elo.
+Your games, settings and trainer rating are stored in `%APPDATA%\Chess` (Windows) or `~/.config/Chess` (Linux) – never in the program folder. Saved games are small text files in the `Games` folder. The Personal Trainer's rating is stored in `trainer.txt`; delete that file to reset the trainer to 800 Elo.
 
 ## Project structure
 
 ```
-src/Rules.cs       chess rules and move generation
-src/Engine.cs      built-in engine (alpha-beta search)
-src/Stockfish.cs   talks to stockfish.exe via the UCI protocol
-src/Storage.cs     saving and loading games
-src/Trainer.cs     Personal Trainer: rating rules and move judging
-src/MainForm.cs    screens, board and buttons
-src/Dialogs.cs     promotion, save and computer-settings dialogs
-src/Program.cs     entry point, piece drawing and app icon
-src/Theme.cs       boards and piece sets (colors, textures, styles)
-src/Render3D.cs    small ray tracer for the "3D Real" pieces
-src/Sounds.cs      synthesized check and capture sounds
-tests/Tests.cs     tests
+lang/                  translations (shared by both versions)
+docs/                  screenshots
+windows/src/           the Windows app (C#)
+  Rules.cs             chess rules and move generation
+  Engine.cs            built-in engine (alpha-beta search)
+  Stockfish.cs         talks to stockfish.exe via the UCI protocol
+  Storage.cs           saving and loading games
+  Trainer.cs           Personal Trainer: rating rules and move judging
+  MainForm.cs          screens, board and buttons
+  Dialogs.cs           promotion, save, design, settings and computer-settings dialogs
+  Program.cs           entry point, piece drawing and app icon
+  Theme.cs             boards and piece sets (colors, textures, styles)
+  Render3D.cs          small ray tracer for the "3D Real" pieces
+  Sounds.cs            synthesized check and capture sounds
+  Learn.cs, Welcome.cs Learn Chess and the welcome tour
+windows/tests/Tests.cs tests
+windows/build.ps1      build script
+linux/chess_app.py     the Linux version (Python), see linux/README.md
+linux/chess/           its modules (same names as the C# files)
+linux/tests/           its tests
 ```
 
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
 
-Stockfish is **not** part of this repository. It is free software licensed under the GNU GPL v3 and is developed by the [Stockfish developers](https://github.com/official-stockfish/Stockfish). `get-stockfish.ps1` downloads the official release. When you share a build that includes `stockfish.exe`, include its license (`engine/Copying.txt`) and a link to the Stockfish source code.
+Stockfish is **not** part of this repository. It is free software licensed under the GNU GPL v3 and is developed by the [Stockfish developers](https://github.com/official-stockfish/Stockfish). `windows/get-stockfish.ps1` downloads the official release. When you share a build that includes `stockfish.exe`, include its license (`windows/engine/Copying.txt`) and a link to the Stockfish source code.
