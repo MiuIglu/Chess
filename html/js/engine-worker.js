@@ -1,6 +1,8 @@
 /* Web Worker for the built-in engine (engine.js): the search runs here, so the page never freezes.
    Messages: {id, cmd: 'best'|'analyze'|'candidates', fen, elo, move, depth, limitMs} -> {id, result} */
-importScripts('rules.js', 'engine.js');
+// In the page this file is started from a Blob (js/data/worker-src.js) with rules.js and engine.js
+// in front of it, so it also works from file:// (double-clicked index.html).
+if (typeof Rules === 'undefined') importScripts('rules.js', 'engine.js');
 
 self.onmessage = function (e) {
   var d = e.data, result = null;

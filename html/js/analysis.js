@@ -6,12 +6,35 @@
   var SF_PATH = 'engine/stockfish-19-lite-single.js';
   var A = { sfAvailable: false, sfFailed: false, ready: null };
   var sf = null, sfListener = null, chain = Promise.resolve();
-  var bi = null, biId = 0, biWaiting = {};
+  var bi = null, biId = 0, biWaiting = {}, blobs = {};
+  var FILE = root.location && root.location.protocol === 'file:';
+
+  /* Workers from Blobs: Chrome does not start workers from file:// URLs (double-clicked index.html). */
+  function blobUrl(parts) { return URL.createObjectURL(new Blob(parts, { type: 'text/javascript' })); }
+  /* Loads a script with a <script> tag (works from file:// too, unlike fetch). */
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  /* Stockfish from engine/stockfish-embed.js: the WASM is handed over through a small fetch hook. */
+  var WASM_HOOK = ';(function(){var b=atob(__W),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);' +
+    '__W=null;var f=self.fetch;self.fetch=function(url){var s=String(url);if(s.indexOf(".wasm")>=0&&s.indexOf(".map")<0)' +
+    'return Promise.resolve(new Response(u,{headers:{"Content-Type":"application/wasm"}}));return f.apply(self,arguments);};})();\n';
+  function embeddedStockfish() {
+    var start = function () {
+      var url = blobs.sf || (blobs.sf = blobUrl(['var __W="', root.STOCKFISH_WASM_B64, '";', WASM_HOOK, root.STOCKFISH_JS]));
+      return new Worker(url + '#stockfish.wasm');
+    };
+    return root.STOCKFISH_JS ? Promise.resolve(start()) : loadScript('engine/stockfish-embed.js').then(start);
+  }
 
   // ---------------------------------------------------------------- built-in engine worker
   function builtin(msg) {
     if (!bi) {
-      bi = new Worker('js/engine-worker.js');
+      bi = root.ENGINE_WORKER_SRC ? new Worker(blobUrl([root.ENGINE_WORKER_SRC])) : new Worker('js/engine-worker.js');
       bi.onmessage = function (e) {
         var w = biWaiting[e.data.id];
         delete biWaiting[e.data.id];
@@ -52,10 +75,11 @@
         if (!ok && sf) { try { sf.terminate(); } catch (e) { /* ignore */ } sf = null; }
         resolve(ok);
       }
-      try {
-        if (typeof WebAssembly !== 'object') { finish(false); return; }
-        sf = new Worker(SF_PATH);
-      } catch (e) { finish(false); return; }
+      if (typeof WebAssembly !== 'object') { finish(false); return; }
+      var make = FILE ? embeddedStockfish() : new Promise(function (ok) { ok(new Worker(SF_PATH)); });
+      make.then(function (w) { sf = w; hook(); }, function () { finish(false); });
+      setTimeout(function () { finish(false); }, 25000);
+      function hook() {
       sf.onmessage = function (e) {
         var line = typeof e.data === 'string' ? e.data : String(e.data);
         if (!done && line.indexOf('uciok') === 0) {
@@ -66,7 +90,7 @@
       };
       sf.onerror = function () { A.sfAvailable = false; finish(false); if (sfListener) sfListener('__error__'); };
       send('uci');
-      setTimeout(function () { finish(false); }, 20000);
+      }
     });
     return A.ready;
   };

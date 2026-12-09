@@ -6,6 +6,8 @@ linux/chess.png
 
 # Stockfish is downloaded (Windows: get-stockfish.ps1) and not stored in the repository
 engine/
+# … but the web version ships its WebAssembly Stockfish (GPLv3, see html/engine/STOCKFISH-SOURCE.txt)
+!html/engine/
 
 # Release packages (windows/release, linux/release)
 release/

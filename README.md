@@ -97,6 +97,18 @@ sh run.sh
 `cd chess/linux` and `sh run.sh`. Build the release yourself with `python3 build_release.py --test`.
 More in [linux/README.md](linux/README.md).
 
+## Web / phone version
+
+The same game in the browser – also on phones and tablets (touch, portrait and landscape):
+
+- **Online:** https://miuiglu.github.io/Chess/html/
+  In Chrome / Edge / Safari you can install it ("Add to Home Screen" / "Install app"); after the first visit it works offline.
+- **Offline without installing:** download `Chess-Web.zip` from the [Releases](../../releases) page, unzip it and
+  double-click `index.html`. No server and no internet needed.
+
+Stockfish runs as WebAssembly in the browser. Games and settings stay in the browser (local storage) – nothing is uploaded.
+More in [html/README.md](html/README.md).
+
 ## Keyboard shortcuts
 
 | Key | Action |
@@ -134,10 +146,11 @@ windows/build.ps1      build script
 linux/chess_app.py     the Linux version (Python), see linux/README.md
 linux/chess/           its modules (same names as the C# files)
 linux/tests/           its tests
+html/                  the web / phone version (HTML + JavaScript), see html/README.md
 ```
 
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
 
-Stockfish is **not** part of this repository. It is free software licensed under the GNU GPL v3 and is developed by the [Stockfish developers](https://github.com/official-stockfish/Stockfish). `windows/get-stockfish.ps1` downloads the official release. When you share a build that includes `stockfish.exe`, include its license (`windows/engine/Copying.txt`) and a link to the Stockfish source code.
+Stockfish is **not** part of the Windows and Linux sources; only the web version contains its WebAssembly build in `html/engine/` (unchanged from the npm package `stockfish@19.0.1`, license and source links in `html/engine/Copying.txt` and `html/engine/STOCKFISH-SOURCE.txt`). Stockfish is free software licensed under the GNU GPL v3 and is developed by the [Stockfish developers](https://github.com/official-stockfish/Stockfish). `windows/get-stockfish.ps1` downloads the official release. When you share a build that includes `stockfish.exe`, include its license (`windows/engine/Copying.txt`) and a link to the Stockfish source code.

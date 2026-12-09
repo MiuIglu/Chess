@@ -318,6 +318,49 @@ test('sacrifice size (static exchange)', function () {
   eq(Judge.sacrificeSize(P.start(), quiet), 0);
 });
 
+// ---------------------------------------------------------------- works from file:// (double-clicked index.html)
+var fs = require('fs'), HTML = path.join(__dirname, '..');
+function read(f) { return fs.readFileSync(path.join(HTML, f), 'utf8'); }
+function pageScripts() {
+  return Array.from(read('index.html').matchAll(/<script\s+src="([^"]+)"><\/script>/g)).map(function (m) { return m[1]; });
+}
+test('file://: index.html uses only classic scripts that exist', function () {
+  var html = read('index.html'), scripts = pageScripts();
+  ok(!/type="module"/.test(html), 'no ES modules');
+  ok(!/rel="manifest"/.test(html), 'manifest only added on http(s) (app.js)');
+  ok(scripts.length >= 20, 'scripts found');
+  scripts.forEach(function (s) { ok(fs.existsSync(path.join(HTML, s)), s + ' missing'); });
+  ['js/data/lang-data.js', 'js/data/worker-src.js', 'js/data/font-data.js'].forEach(function (s) { ok(scripts.indexOf(s) >= 0, s + ' not loaded'); });
+});
+test('file://: no code path needs fetch, XHR or import', function () {
+  pageScripts().forEach(function (s) {
+    var code = read(s).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    if (s.indexOf('js/data/') === 0) code = code.replace(/"(?:[^"\\]|\\.)*"/g, '""');   // generated strings (worker source)
+    ok(!/\bfetch\s*\(/.test(code), s + ' uses fetch');
+    ok(!/XMLHttpRequest/.test(code), s + ' uses XMLHttpRequest');
+    ok(!/\bimport\s*\(|^\s*import\s/m.test(code), s + ' uses import');
+  });
+  var an = read('js/analysis.js'), app = read('js/app.js');
+  ok(/FILE \? embeddedStockfish\(\)/.test(an), 'Stockfish from a Blob on file://');
+  ok(/ENGINE_WORKER_SRC \? new Worker\(blobUrl/.test(an), 'built-in engine from a Blob');
+  ok(/\^https\?:\$\/\.test\(location\.protocol\)/.test(app), 'service worker only on http(s)');
+});
+test('file://: generated worker, font and Stockfish files are up to date', function () {
+  var sandbox = {};
+  new Function('self', read('js/data/worker-src.js'))(sandbox);
+  ['rules.js', 'engine.js', 'engine-worker.js'].forEach(function (f) { ok(sandbox.ENGINE_WORKER_SRC.indexOf(read('js/' + f)) >= 0, f + ' changed – run tools/build_data.py'); });
+  new Function('self', read('js/data/font-data.js'))(sandbox);
+  eq(Buffer.from(sandbox.CHESS_FONT_B64, 'base64').length, fs.statSync(path.join(HTML, 'fonts', 'chess-glyphs.ttf')).size);
+  new Function('self', read('engine/stockfish-embed.js'))(sandbox);
+  eq(sandbox.STOCKFISH_JS, read('engine/stockfish-19-lite-single.js'));
+  eq(Buffer.from(sandbox.STOCKFISH_WASM_B64, 'base64').length, fs.statSync(path.join(HTML, 'engine', 'stockfish-19-lite-single.wasm')).size);
+});
+test('service worker caches every file of the page', function () {
+  var sw = read('sw.js'), files = JSON.parse('[' + sw.match(/var FILES = \[([\s\S]*?)\];/)[1].replace(/'/g, '"') + ']');
+  files.forEach(function (f) { if (f !== './') ok(fs.existsSync(path.join(HTML, f)), f + ' missing'); });
+  pageScripts().forEach(function (s) { ok(files.indexOf(s) >= 0, s + ' not cached'); });
+});
+
 // ---------------------------------------------------------------- run
 (async function () {
   var t0 = Date.now();

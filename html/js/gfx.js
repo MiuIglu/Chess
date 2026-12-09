@@ -6,7 +6,9 @@
   'use strict';
   var C = Theme.C, css = Theme.css, Pal = Theme.Pal;
   var SOLID = '♚♛♜♝♞♟', OUTLINE = '♔♕♖♗♘♙';   // index 6 - piece type
-  var FONT = 'ChessGlyphs', ASC = 0.928, DESC = 0.236;   // DejaVu Sans metrics
+  // Same piece font as the Windows app (Segoe UI Symbol) where it exists; elsewhere (phones, Linux, Mac)
+  // the bundled DejaVu Sans subset. ASC / DESC: DejaVu metrics, only used if the browser can't measure them.
+  var FONT = '"Segoe UI Symbol", ChessGlyphs', ASC = 0.928, DESC = 0.236;
   var G = { SOLID: SOLID, OUTLINE: OUTLINE };
   G.dpr = function () { return Math.min(3, Math.max(1, root.devicePixelRatio || 1)); };
   G.uiFont = '"Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif';
@@ -33,7 +35,10 @@
     g.font = px + 'px ' + FONT;
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
-    var y = h / 2 - (ASC + DESC) * px / 2 + ASC * px;
+    // centered on the font's line box, like StringAlignment.Center in the Windows app
+    var m = g.measureText(ch), fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+    if (!(fa > 0) || !(fd >= 0)) { fa = ASC * px; fd = DESC * px; }
+    var y = h / 2 - (fa + fd) / 2 + fa;
     if (mode === 'fill') { g.fillStyle = color; g.fillText(ch, w / 2, y); }
     else { g.strokeStyle = color; g.lineWidth = lineWidth; g.lineJoin = 'round'; g.strokeText(ch, w / 2, y); }
   }
@@ -140,7 +145,8 @@
     }
     g.drawImage(c, x, y, w, h);
   };
-  G.clearPieceCache = function () { pieceCache = {}; cacheCount = 0; };
+  /* Also the silhouettes: shapes made before the piece font was loaded would not fit the glyph outline. */
+  G.clearPieceCache = function () { pieceCache = {}; cacheCount = 0; silCache = {}; };
 
   function renderPiece(v, W, H, set, strong) {
     var c = canvas(W, H), g = c.getContext('2d'), idx = 6 - Math.abs(v), white = v > 0, h = H;
