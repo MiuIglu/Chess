@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Linux release: release/Chess-linux/ and release/Chess-linux.tar.gz.
+"""Builds the Linux release: ../release/Chess-linux.tar.gz (next to the Windows and web releases).
 Works on Linux and on Windows. Like the Windows release it contains Stockfish (if engine/stockfish has the
 Linux binary) with its license and source link.
 
@@ -11,12 +11,14 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-OUT = os.path.join(HERE, "release")
+OUT = os.path.join(ROOT, "release")     # one folder for all releases (Windows, Linux, web)
 NAME = "Chess-linux"
-DIR = os.path.join(OUT, NAME)
+STAGE = tempfile.mkdtemp(prefix="chess-linux-")
+DIR = os.path.join(STAGE, NAME)        # files are put together here, then packed
 SCRIPTS = ("run.sh", "install.sh")
 STOCKFISH_SOURCE = ("Stockfish is free software under the GNU GPL v3 (see Copying.txt).\n"
                     "Source code: https://github.com/official-stockfish/Stockfish/tree/sf_19\n")
@@ -35,6 +37,7 @@ def main() -> int:
         r = subprocess.call([sys.executable, "-m", "unittest", "discover", "tests"], cwd=HERE)
         if r != 0:
             print("Tests failed - no release built.")
+            shutil.rmtree(STAGE, ignore_errors=True)
             return r
     shutil.rmtree(DIR, ignore_errors=True)
     os.makedirs(DIR)
@@ -78,8 +81,10 @@ def main() -> int:
         ti.uname = ti.gname = ""
         return ti
 
+    os.makedirs(OUT, exist_ok=True)
     with tarfile.open(archive, "w:gz") as tar:
         tar.add(DIR, arcname=NAME, filter=mode)
+    shutil.rmtree(STAGE, ignore_errors=True)
     print(f"Done: {archive}  ({os.path.getsize(archive) // (1024 * 1024)} MB)")
     return 0
 

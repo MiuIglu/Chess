@@ -37,8 +37,8 @@ Or by hand: `pip install PySide6 numpy` and then `python3 chess_app.py`.
 python3 build_release.py --test
 ```
 
-Runs the tests, then creates `release/Chess-linux/` and `release/Chess-linux.tar.gz` (works on Linux and
-Windows). Put the Linux Stockfish binary (`stockfish-linux-x86-64-…` from the
+Runs the tests, then creates `../release/Chess-linux.tar.gz` – the `release` folder of the repository, next to
+the Windows and web releases (works on Linux and Windows). Put the Linux Stockfish binary (`stockfish-linux-x86-64-…` from the
 [Stockfish releases](https://github.com/official-stockfish/Stockfish/releases)) with its `Copying.txt`
 into `engine/stockfish/` first to include it.
 

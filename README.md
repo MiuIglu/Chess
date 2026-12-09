@@ -82,6 +82,18 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 Without Stockfish the game still works. All levels then use the built-in engine.
 
+### Release files
+
+All release files go into one folder, `release\` in the repository (not stored in git):
+
+| File | Built by |
+|---|---|
+| `release\Chess.zip` (Windows) | `windows\make-release.ps1` |
+| `release\Chess-linux.tar.gz` (Linux) | `linux\build_release.py --test` |
+| `release\Chess-Web.zip` (web / phone) | `html\make-zip.ps1` |
+
+`make-releases.ps1` in the repository folder builds all three at once (with the tests). Upload them to a GitHub release.
+
 ## Linux
 
 Download `Chess-linux.tar.gz` from the [Releases](../../releases) page (Stockfish included), then:

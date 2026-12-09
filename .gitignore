@@ -9,7 +9,7 @@ engine/
 # … but the web version ships its WebAssembly Stockfish (GPLv3, see html/engine/STOCKFISH-SOURCE.txt)
 !html/engine/
 
-# Release packages (windows/release, linux/release)
+# Release packages: release\Chess.zip, Chess-linux.tar.gz, Chess-Web.zip (see make-releases.ps1)
 release/
 *.zip
 *.tar.gz
