@@ -1,5 +1,10 @@
 # Chess
 
+
+https://github.com/user-attachments/assets/e149da14-cb75-47d0-9709-2669d0aa0dce
+
+
+
 A small, offline chess game for **Windows** and **Linux**. Play against a friend on the same computer or against the computer, from 400 to 3200 Elo (with Stockfish). You can save your games and replay them move by move.
 
 - `windows/` – the Windows app (C#, runs on Windows 10 and 11 without installing anything)
