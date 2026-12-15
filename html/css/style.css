@@ -34,7 +34,11 @@ button.flat.small { padding: 5px 10px; min-height: 30px; font-size: 13px; }
 /* ---------------------------------------------------------------- screens */
 .screen { height: 100%; display: flex; flex-direction: column; }
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 0; gap: 10px; flex-wrap: wrap; }
-.menu-inner { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 20px 20px; overflow-y: auto; min-height: 0; }
+.menu-inner { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 20px 20px; overflow-y: auto; min-height: 0; }
+/* Centered with auto margins, not justify-content: center - that cuts off the top (icon) when the menu is
+   taller than the screen (phones in landscape) and it can't be scrolled back. */
+.menu-inner > :first-child { margin-top: auto; }
+.menu-inner > :last-child { margin-bottom: auto; }
 .menu-icon { width: 120px; height: 120px; }
 .menu-title { font-size: 44px; font-weight: 700; margin-top: 12px; }
 .menu-sub { color: var(--text-dim); font-size: 17px; margin: 6px 0 28px; }
@@ -42,6 +46,14 @@ button.flat.small { padding: 5px 10px; min-height: 30px; font-size: 13px; }
 button.flat.mode { font-size: 21px; min-height: 70px; border-radius: 12px; }
 .row3 { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 10px; }
 .row3 button.flat.mode { font-size: 16px; padding: 6px; }
+/* Low screens (phones in landscape): smaller menu head so more of it fits */
+@media (max-height: 560px) {
+  .menu-icon { width: 72px; height: 72px; }
+  .menu-title { font-size: 32px; margin-top: 6px; }
+  .menu-sub { margin: 4px 0 14px; }
+  .menu-buttons { gap: 10px; }
+  button.flat.mode { min-height: 50px; }
+}
 
 /* game */
 .status { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 6px 14px; min-height: 58px; }

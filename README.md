@@ -91,8 +91,9 @@ All release files go into one folder, `release\` in the repository (not stored i
 | `release\Chess.zip` (Windows) | `windows\make-release.ps1` |
 | `release\Chess-linux.tar.gz` (Linux) | `linux\build_release.py --test` |
 | `release\Chess-Web.zip` (web / phone) | `html\make-zip.ps1` |
+| `release\Chess-Android.apk` (Android) | `android\make-apk.ps1` (see [Android app](#android-app)) |
 
-`make-releases.ps1` in the repository folder builds all three at once (with the tests). Upload them to a GitHub release.
+`make-releases.ps1` in the repository folder builds the first three at once (with the tests). Upload them to a GitHub release.
 
 ## Linux
 
@@ -120,6 +121,32 @@ The same game in the browser – also on phones and tablets (touch, portrait and
 
 Stockfish runs as WebAssembly in the browser. Games and settings stay in the browser (local storage) – nothing is uploaded.
 More in [html/README.md](html/README.md).
+
+## Android app
+
+**Chess Offline** as a real Android app (APK, no Play Store), fully offline – Stockfish included.
+
+**Install:** on the phone, open the [Releases](../../releases) page and download `Chess-Android.apk`. Open it;
+Android asks to allow "Install unknown apps" for your browser / file manager – allow it once, then tap *Install*.
+Updates: install the newer APK over the old one (games and settings are kept).
+
+**Build it yourself** (Windows, no admin rights needed): the web version from `html/` is packed with
+[Capacitor](https://capacitorjs.com) (`android/`, native project in `android/native`).
+
+1. Put the tools into `%USERPROFILE%\AndroidDev` (or pass `-ToolsDir`):
+   - JDK 21 (Eclipse Temurin zip from adoptium.net) → `AndroidDev\jdk-21…`
+   - Node.js LTS (Windows x64 zip from nodejs.org) → `AndroidDev\node-v…-win-x64`
+   - Android SDK command-line tools (developer.android.com/studio#command-tools) → `AndroidDev\sdk\cmdline-tools\latest`,
+     then `sdkmanager install platform-tools build-tools/37.0.0 platforms/android-37.0`
+2. Once: `android\make-apk.ps1 -CreateKeystore` – creates the signing key, after that just `android\make-apk.ps1`.
+   Optional: `-VersionName 1.1 -VersionCode 2` (raise the code for every release, otherwise Android won't update).
+
+The script copies `html/` into the app, makes the app icon and splash screen from `html/icons`, builds a signed
+release APK, copies it to `release\Chess-Android.apk` and checks it with `apksigner` and `aapt`.
+
+**Signing key – never in the repository:** keystore and passwords are in `%APPDATA%\Chess-signing`
+(`chess-release.jks` + `signing.properties`; ignored in `.gitignore`). **Back up this folder.** Without it you
+can't publish updates that install over the existing app (users would have to uninstall first and lose their games).
 
 ## Keyboard shortcuts
 
@@ -159,6 +186,7 @@ linux/chess_app.py     the Linux version (Python), see linux/README.md
 linux/chess/           its modules (same names as the C# files)
 linux/tests/           its tests
 html/                  the web / phone version (HTML + JavaScript), see html/README.md
+android/               Android app (Capacitor wrapper around html/), make-apk.ps1 builds the APK
 ```
 
 ## License

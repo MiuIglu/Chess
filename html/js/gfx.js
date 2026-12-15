@@ -1,14 +1,15 @@
 /* Drawing on <canvas>: pieces in all looks, board squares with wood / marble textures, the app icon,
    the round badges and the flags. Port of the Gfx class (src/Program.cs), Theme.DrawStyledPiece
    (src/Theme.cs), the badge controls and L.DrawFlag (src/Lang.cs). Piece glyphs come from the bundled
-   font fonts/chess-glyphs.ttf (DejaVu Sans), so they look the same on every phone and computer. */
+   font fonts/chess-glyphs.ttf (Noto Sans Symbols 2), so they look the same on every phone and computer. */
 (function (root) {
   'use strict';
   var C = Theme.C, css = Theme.css, Pal = Theme.Pal;
   var SOLID = '♚♛♜♝♞♟', OUTLINE = '♔♕♖♗♘♙';   // index 6 - piece type
   // Same piece font as the Windows app (Segoe UI Symbol) where it exists; elsewhere (phones, Linux, Mac)
-  // the bundled DejaVu Sans subset. ASC / DESC: DejaVu metrics, only used if the browser can't measure them.
-  var FONT = '"Segoe UI Symbol", ChessGlyphs', ASC = 0.928, DESC = 0.236;
+  // the bundled Noto Sans Symbols 2 subset: its knight looks like Segoe's (DejaVu's looked odd), and its line
+  // metrics were set to Segoe's so pieces sit the same. ASC / DESC: only used if the browser can't measure them.
+  var FONT = '"Segoe UI Symbol", ChessGlyphs', ASC = 1.079, DESC = 0.251;
   var G = { SOLID: SOLID, OUTLINE: OUTLINE };
   G.dpr = function () { return Math.min(3, Math.max(1, root.devicePixelRatio || 1)); };
   G.uiFont = '"Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif';

@@ -57,7 +57,7 @@ js/ui.js, dialogs.js  buttons and dialogs                   js/welcome.js    wel
 js/learn.js           Learn Chess                           js/app.js        menu, game screen, saved games
 js/data/              generated: translations, openings, engine worker, font (tools/build_data.py)
 engine/               Stockfish (WASM) and stockfish-embed.js (generated, for file://)
-fonts/                chess piece font (DejaVu Sans subset)  icons/  app icons
+fonts/                chess piece font (Noto Sans Symbols 2 subset, OFL)  icons/  app icons
 sw.js, manifest.json  offline cache and install data (only used online)
 tests/run.js          tests
 ```

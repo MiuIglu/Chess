@@ -1,6 +1,6 @@
 ﻿/* Service worker: keeps every file of the app in the cache, so the installed app works without internet.
    Change VERSION when files change - the old cache is then replaced. (Not used from file://.) */
-var VERSION = 'chess-offline-v3';
+var VERSION = 'chess-offline-v4';
 var FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css',
   'js/data/lang-data.js', 'js/data/openings-data.js', 'js/data/worker-src.js', 'js/data/font-data.js',
